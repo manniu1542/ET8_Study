@@ -32,6 +32,10 @@
 
     <ItemGroup>
 
+        <Compile Include="..\..\Unity\Assets\Scripts\ThirdParty\Collision\**\*.cs">
+          <Link>Collision\%(RecursiveDir)%(FileName)%(Extension)</Link>
+        </Compile>
+
         <Compile Include="..\..\Unity\Assets\Scripts\ThirdParty\Math\BaseType\LAxis2D.cs">
           <Link>Math\BaseType\LAxis2D.cs</Link>
         </Compile>

@@ -18,7 +18,7 @@ namespace ET.Server
             {
                 return;
             }
-            
+           
             await room.Fiber.Root.GetComponent<TimerComponent>().WaitAsync(1000);
            //推送游戏开始的广播消息
             Room2C_Start room2CStart = Room2C_Start.Create();
