@@ -13,6 +13,7 @@ namespace ET.Client
             // 等待表现层订阅的事件完成
             await EventSystem.Instance.PublishAsync(root, new LSSceneChangeStart() { Room = room });
             //发送切换场景完成 （服务端收集到所有玩家都 加载完成发送 Room2C_EnterMap 给客户端）
+            // 准备地图数据配置表。预制体 等等。 游戏内的ui 
             root.GetComponent<ClientSenderComponent>().Send(C2Room_ChangeSceneFinish.Create());
             //切换ping 
             SwitchPing(root, room);

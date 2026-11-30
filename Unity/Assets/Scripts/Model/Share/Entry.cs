@@ -35,7 +35,7 @@ namespace ET
 
             // 注册Mongo type
             MongoRegister.Init();
-            // 注册Entity序列化器   TODO:暂时不知道什么功能
+            // 注册Entity序列化器     Memorypack的 序列化Entiry初始化
             EntitySerializeRegister.Init();
             //
             World.Instance.AddSingleton<IdGenerater>();
