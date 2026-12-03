@@ -2,7 +2,7 @@ using MemoryPack;
 
 namespace ET
 {
-    [ComponentOf(typeof(LSUnit))]
+    [ComponentOf(typeof(LSPlayer))]
     [MemoryPackable]
     public partial class LSInputComponent: LSEntity, ILSUpdate, IAwake, ISerializeToEntity
     {

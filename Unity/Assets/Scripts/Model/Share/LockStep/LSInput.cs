@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using Lockstep.Math;
 using MemoryPack;
 
@@ -16,62 +15,190 @@ namespace ET
     }
 
     /// <summary>
+    /////技能输入接受，1.Flags 方便打印枚举值。可以让枚举有位与运算。   2.最多有31个按键输入，如果不够的话。可以改成long接受 之多就63个按键输入了
+    /// </summary>
+    [Flags]
+    public enum LSCommandType : int
+    {
+        None = 0,
+
+        // 生产
+        ProduceUnit = 1, // 兵营生产单位
+        CancelProduction = 2, // 取消尚未开始的生产任务
+
+        // 单位指挥
+        Move = 3, // 移动到目标格
+        Attack = 4, // 攻击指定目标
+        Stop = 5, // 停止当前指令
+
+        // 建筑
+        UpgradeBuilding = 6, // 升级建筑
+    }
+
+    /// <summary>
     ///  一帧的输入      标记为 MemoryPack 可序列化结构体（方便网络传输/存档）
+    ///  注意：LSInput 是 struct，listInput 必须按"不可变数组"使用，只能通过 Add/Reset 整体替换引用，
+    ///  不能原地修改元素。否则 struct 值拷贝会造成多个副本共享同一个可变数组，污染快照与输入。
     /// </summary>
     [MemoryPackable]
     public partial struct LSInput
     {
-        // 玩家输入的方向（二维向量，例如摇杆方向）
+        // 权威有序：下标即执行顺序，先发生的操作在前
         [MemoryPackOrder(0)]
-        public LVector2 V;
+        public OneInput[] listInput;
 
-        // 玩家输入的按键（整数表示，例如 1=跳跃，2=攻击）
-        [MemoryPackOrder(1)]
-        public int Button;
+        // [MemoryPackConstructor]
+        // public LSInput()
+        // {
+        //
+        // }
 
-        // 判断是否等于另一个 LSInput（同时比较向量和按键）
+        /// <summary>
+        /// 清空输入：整体替换为新的空数组，避免 Clear() 原地修改影响其他副本。
+        /// </summary>
+        public void Reset()
+        {
+            this.listInput = Array.Empty<OneInput>();
+        }
+
+        /// <summary>
+        /// 追加一条输入：新建数组并整体替换，避免 Add() 原地修改影响其他副本。
+        /// </summary>
+        public void Add(OneInput input)
+        {
+            OneInput[] old = this.listInput ?? Array.Empty<OneInput>();
+            OneInput[] next = new OneInput[old.Length + 1];
+            Array.Copy(old, next, old.Length);
+            next[old.Length] = input;
+            this.listInput = next;
+        }
+
         public bool Equals(LSInput other)
         {
-            return this.V == other.V && this.Button == other.Button;
+            bool thisEmpty = this.listInput == null || this.listInput.Length == 0;
+            bool otherEmpty = other.listInput == null || other.listInput.Length == 0;
+            if (thisEmpty || otherEmpty)
+                return thisEmpty == otherEmpty;
+
+            if (this.listInput.Length != other.listInput.Length)
+                return false;
+
+            // 顺序敏感：下标即顺序，不排序、不按集合比
+            for (int i = 0; i < this.listInput.Length; i++)
+            {
+                if (!this.listInput[i].Equals(other.listInput[i]))
+                    return false;
+            }
+
+            return true;
         }
 
-        // 重写 Equals，支持 object 比较
-        public override bool Equals(object obj)
-        {
-            return obj is LSInput other && Equals(other);
-        }
+        public override bool Equals(object obj) => obj is LSInput other && Equals(other);
 
-        // 取得按键的哈希值，如果按键一致则哈希值也一致
         public override int GetHashCode()
         {
-            return HashCode.Combine(this.V, this.Button);
-        }
-
-        // 重载 == 运算符（用于直接比较 LSInput）
-        public static bool operator ==(LSInput a, LSInput b)
-        {
-            if (a.V != b.V) // 向量不相等
+            var hash = new HashCode();
+            if (this.listInput != null)
             {
-                return false;
+                // 顺序敏感：不能求和/异或，必须按顺序 Add
+                foreach (var input in this.listInput)
+                    hash.Add(input.GetHashCode());
             }
 
-            if (a.Button != b.Button) // 按键不相等
-            {
-                return false;
-            }
-
-            return true; // 向量和按键都相等
+            return hash.ToHashCode();
         }
 
-        // 重载 != 运算符
-        public static bool operator !=(LSInput a, LSInput b)
-        {
-            return !(a == b);
-        }
+        public static bool operator ==(LSInput a, LSInput b) => a.Equals(b);
+        public static bool operator !=(LSInput a, LSInput b) => !a.Equals(b);
 
         public override string ToString()
         {
-            return $"V:{this.V} Button:{this.Button}";
+            if (this.listInput == null || this.listInput.Length == 0)
+                return "LSInput{empty}";
+
+            var sb = new System.Text.StringBuilder("LSInput{");
+            for (int i = 0; i < this.listInput.Length; i++)
+            {
+                if (i > 0) sb.Append(" | ");
+                sb.Append(this.listInput[i].ToString());
+            }
+
+            sb.Append('}');
+            return sb.ToString();
+        }
+    }
+
+    [MemoryPackable]
+    public partial struct OneInput
+    {
+        [MemoryPackOrder(0)]
+        public LSCommandType CommandType;
+
+        [MemoryPackOrder(1)]
+        public int TargetEntityId;
+
+        [MemoryPackOrder(2)]
+        public int TaskID;
+
+        [MemoryPackOrder(3)]
+        public LVector2 MoveGridXZ;
+
+        [MemoryPackOrder(4)]
+        public int[] UnitIds;
+
+        public void Reset()
+        {
+            this.CommandType = LSCommandType.None;
+            this.TargetEntityId = 0;
+            this.TaskID = 0;
+            this.MoveGridXZ = LVector2.zero;
+            this.UnitIds = null;
+        }
+
+        public bool Equals(OneInput other)
+        {
+            if (this.CommandType != other.CommandType) return false;
+            if (this.TargetEntityId != other.TargetEntityId) return false;
+            if (this.TaskID != other.TaskID) return false;
+            if (this.MoveGridXZ != other.MoveGridXZ) return false;
+
+            if (this.UnitIds == null || other.UnitIds == null)
+                return this.UnitIds == other.UnitIds;
+            if (this.UnitIds.Length != other.UnitIds.Length) return false;
+            for (int i = 0; i < this.UnitIds.Length; i++)
+            {
+                if (this.UnitIds[i] != other.UnitIds[i]) return false;
+            }
+
+            return true;
+        }
+
+        public override bool Equals(object obj) => obj is OneInput other && Equals(other);
+
+        public override int GetHashCode()
+        {
+            var hash = new HashCode();
+            hash.Add((int)this.CommandType);
+            hash.Add(this.TargetEntityId);
+            hash.Add(this.TaskID);
+            hash.Add(this.MoveGridXZ);
+            if (this.UnitIds != null)
+            {
+                foreach (var id in this.UnitIds)
+                    hash.Add(id);
+            }
+
+            return hash.ToHashCode();
+        }
+
+        public static bool operator ==(OneInput a, OneInput b) => a.Equals(b);
+        public static bool operator !=(OneInput a, OneInput b) => !a.Equals(b);
+
+        public override string ToString()
+        {
+            return $"Type:{this.CommandType} Target:{this.TargetEntityId} " +
+                    $"TaskID:{this.TaskID} Grid:({this.MoveGridXZ.x},{this.MoveGridXZ.y}) " +
+                    $"Units:[{string.Join(",", this.UnitIds ?? Array.Empty<int>())}]";
         }
     }
 }

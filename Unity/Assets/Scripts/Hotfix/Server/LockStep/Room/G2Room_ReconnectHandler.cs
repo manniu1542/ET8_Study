@@ -13,14 +13,13 @@ namespace ET.Server
             //把房间 信息的 开始时间。 玩家们信息，当前确定帧。 发送给玩家
             Room room = root.GetComponent<Room>();
             response.StartTime = room.StartTime;
-            LSUnitComponent lsUnitComponent = room.LSWorld.GetComponent<LSUnitComponent>();
+            LSPlayerComponent lsPlayerComponent = room.LSWorld.GetComponent<LSPlayerComponent>();
             foreach (long playerId in room.PlayerIds)
             {
-                LSUnit lsUnit = lsUnitComponent.GetChild<LSUnit>(playerId);
+                LSPlayer lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(playerId);
                 LockStepUnitInfo lockStepUnitInfo = LockStepUnitInfo.Create();
                 lockStepUnitInfo.PlayerId = playerId;
-                lockStepUnitInfo.Position = lsUnit.Position;
-                lockStepUnitInfo.Rotation = lsUnit.Rotation;
+                lockStepUnitInfo.ResourcesCount = lsPlayer.ResourcesCount;
                 response.UnitInfos.Add(lockStepUnitInfo);    
             }
 

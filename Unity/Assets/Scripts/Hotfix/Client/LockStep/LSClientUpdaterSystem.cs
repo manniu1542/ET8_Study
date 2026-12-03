@@ -46,7 +46,7 @@ namespace ET.Client
                 //根据这一帧的输入数据。来驱动 帧同步逻辑（房间的 数据缓存，以及帧同步世界的玩家 逻辑表现）
                 room.Update(oneFrameInputs);
                 //发送这一帧的哈希值比对到服务器（让服务器来校验这一帧 ，客户的输入是否有问题）
-                room.SendHash(room.PredictionFrame);
+                room.SendHash(room.PredictionFrame, "predict");
 
                 room.SpeedMultiply = ++i;
                 //这一帧的玩家输入消息，发给服务器
@@ -57,11 +57,21 @@ namespace ET.Client
                 {
                     self.RunAlignmentFramesInput(ref self.Input);
                 }
-                // self.TestSimulateInput(ref self.Input);
+
                 frameMessage.Input = self.Input;
-              
+
+                self.TestSimulateInput(ref frameMessage);
+
                 root.GetComponent<ClientSenderComponent>().Send(frameMessage);
-                Log.LockStepWarning($"客户端{self.MyId}: 第{room.PredictionFrame}帧,操作：{self.Input}");
+                if (LockStepTrace.Enabled)
+                {
+                    LockStepTrace.Log(LockStepTrace.EvClientInput,
+                        room.PredictionFrame,
+                        authorityFrame: room.AuthorityFrame,
+                        predictionFrame: room.PredictionFrame,
+                        detail: self.Input.ToString(),
+                        clientId: self.MyId.ToString());
+                }
 
                 // 如果处理超过 5 毫秒，就先跳出，避免一帧内处理太久，避免让客户端根服务端差距太大。导致客户端一直回滚数据，回滚数据过大导致客户端卡死
                 long timeNow2 = TimeInfo.Instance.ServerNow();
@@ -100,9 +110,7 @@ namespace ET.Client
 
         private static void RunAlignmentFramesInput(this LSClientUpdater self, ref LSInput input)
         {
-            input.V.x = 0;
-            input.V.y = 0;
-            input.Button = 0;
+            input.Reset();
         }
 
         /// <summary>
@@ -110,18 +118,17 @@ namespace ET.Client
         /// </summary>
         /// <param name="self"></param>
         /// <param name="input"></param>
-        private static void TestSimulateInput(this LSClientUpdater self, ref LSInput input)
+        private static void TestSimulateInput(this LSClientUpdater self, ref FrameMessage input)
         {
-            long timeNow2 = TimeInfo.Instance.ServerNow();
-            Random r = new Random((uint)DateTime.Now.Ticks);
-            int tt = r.Range(200, 350);
-            if (timeNow2 - self.TestTime >= tt)
+            if (input.Frame == 10)
             {
-                self.TestTime = timeNow2;
-                r.Next();
-                input.V.x = r.Range(0, 5) > 3 ? 1 : -1;
-                r.Next();
-                input.V.y = r.Range(0, 5) > 2 ? 1 : -1;
+                LSInput value = input.Input;
+                value.Add(new OneInput()
+                {
+                    CommandType = LSCommandType.Attack,
+                    UnitIds = new[] { 10, 11 }
+                });
+                input.Input = value;
             }
         }
 
@@ -131,15 +138,15 @@ namespace ET.Client
         /// <param name="self"></param>
         public static void TestSerialize(this LSClientUpdater self)
         {
-            OneFrameInputs sendInputMessage2 = OneFrameInputs.Create();
-            sendInputMessage2.Inputs.Add(self.MyId, new LSInput() { V = new LVector2(1, -1), Button = 0, });
-            byte[] bytes2 = MemoryPackHelper.Serialize(sendInputMessage2);
-
-            Log.Error("MESSAGE：" + BitConverter.ToString(bytes2));
-
-            OneFrameInputs lsWorld2 = MemoryPackHelper.Deserialize(typeof(OneFrameInputs), bytes2, 0, bytes2.Length) as OneFrameInputs;
-
-            Log.Error($"原始{sendInputMessage2}，反序列化后{lsWorld2}：");
+            // OneFrameInputs sendInputMessage2 = OneFrameInputs.Create();
+            // sendInputMessage2.Inputs.Add(self.MyId, new LSInput() { V = new LVector2(1, -1), Button = 0, });
+            // byte[] bytes2 = MemoryPackHelper.Serialize(sendInputMessage2);
+            //
+            // Log.Error("MESSAGE：" + BitConverter.ToString(bytes2));
+            //
+            // OneFrameInputs lsWorld2 = MemoryPackHelper.Deserialize(typeof(OneFrameInputs), bytes2, 0, bytes2.Length) as OneFrameInputs;
+            //
+            // Log.Error($"原始{sendInputMessage2}，反序列化后{lsWorld2}：");
         }
     }
 }

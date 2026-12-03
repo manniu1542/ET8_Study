@@ -4,8 +4,8 @@ using Lockstep.Math;
 namespace ET.Server
 {
     [MessageHandler(SceneType.RoomRoot)]
-    [FriendOf(typeof (RoomServerComponent))]
-    public class C2Room_ChangeSceneFinishHandler: MessageHandler<Scene, C2Room_ChangeSceneFinish>
+    [FriendOf(typeof(RoomServerComponent))]
+    public class C2Room_ChangeSceneFinishHandler : MessageHandler<Scene, C2Room_ChangeSceneFinish>
     {
         protected override async ETTask Run(Scene root, C2Room_ChangeSceneFinish message)
         {
@@ -18,17 +18,16 @@ namespace ET.Server
             {
                 return;
             }
-           
+
             await room.Fiber.Root.GetComponent<TimerComponent>().WaitAsync(1000);
-           //推送游戏开始的广播消息
+            //推送游戏开始的广播消息
             Room2C_Start room2CStart = Room2C_Start.Create();
             room2CStart.StartTime = TimeInfo.Instance.ServerFrameTime();
             foreach (RoomPlayer rp in roomServerComponent.Children.Values)
             {
                 LockStepUnitInfo lockStepUnitInfo = LockStepUnitInfo.Create();
                 lockStepUnitInfo.PlayerId = rp.Id;
-                lockStepUnitInfo.Position = new LVector3(-6, 0, -10);
-                lockStepUnitInfo.Rotation = LQuaternion.identity;
+                lockStepUnitInfo.ResourcesCount = 1000;
                 room2CStart.UnitInfo.Add(lockStepUnitInfo);
             }
 

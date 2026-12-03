@@ -137,12 +137,15 @@ namespace ET
         [MemoryPackOrder(0)]
         public long PlayerId { get; set; }
 
-        [MemoryPackOrder(1)]
-        public Lockstep.Math.LVector3 Position { get; set; }
+        [MemoryPackOrder(0)]
+        public int ResourcesCount { get; set; }
 
-        [MemoryPackOrder(2)]
-        public Lockstep.Math.LQuaternion Rotation { get; set; }
-
+        /// <summary>
+        /// Lockstep.Math.LVector3 Position = 2;
+        /// </summary>
+        /// <summary>
+        /// Lockstep.Math.LQuaternion Rotation = 3;
+        /// </summary>
         public override void Dispose()
         {
             if (!this.IsFromPool)
@@ -151,8 +154,7 @@ namespace ET
             }
 
             this.PlayerId = default;
-            this.Position = default;
-            this.Rotation = default;
+            this.ResourcesCount = default;
 
             ObjectPool.Instance.Recycle(this);
         }

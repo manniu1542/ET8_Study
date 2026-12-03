@@ -31,8 +31,9 @@ message C2Room_ChangeSceneFinish // IRoomMessage
 message LockStepUnitInfo
 {
 	int64 PlayerId = 1;
-	Lockstep.Math.LVector3 Position = 2;
-	Lockstep.Math.LQuaternion Rotation = 3;
+	int32 ResourcesCount = 1;
+	// Lockstep.Math.LVector3 Position = 2;
+	// Lockstep.Math.LQuaternion Rotation = 3;
 }
 
 /// 房间通知客户端进入战斗

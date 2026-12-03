@@ -28,10 +28,10 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3756963418766945113}
   m_Father: {fileID: 3756963418503496622}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
@@ -55,7 +55,9 @@ Canvas:
   m_OverrideSorting: 0
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
   m_AdditionalShaderChannelsFlag: 0
+  m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
   m_TargetDisplay: 0
@@ -81,6 +83,7 @@ MonoBehaviour:
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
 --- !u!1 &3756963418503496617
 GameObject:
   m_ObjectHideFlags: 0
@@ -106,13 +109,14 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3756963418503496617}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 3756963418354302502}
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &3756963418503496623
 MonoBehaviour:
@@ -126,11 +130,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f6f27bbdcfe07a04bb9c3c96b7f34604, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  unitSelectionManager: {fileID: 0}
   selectionManager: {fileID: 7130610470682961984}
   commandMask:
     serializedVersion: 2
-    m_Bits: 7424
+    m_Bits: 256
 --- !u!114 &7130610470682961984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,12 +146,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11585690bd211d644a6ce6d28eae587c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  syncMode: 0
-  syncInterval: 0.1
   selectionBox: {fileID: 3756963418766945113}
   selectionMask:
     serializedVersion: 2
-    m_Bits: 7168
+    m_Bits: 0
 --- !u!1 &3756963418766945112
 GameObject:
   m_ObjectHideFlags: 0
@@ -177,9 +178,9 @@ RectTransform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3756963418354302502}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}

@@ -31,6 +31,16 @@ namespace ET.Server
             
             OneFrameInputs sendInput = OneFrameInputs.Create();
             oneFrameInputs.CopyTo(sendInput);
+
+            if (LockStepTrace.Enabled)
+            {
+                LockStepTrace.Log(
+                    LockStepTrace.EvInputBroadcast,
+                    room.AuthorityFrame,
+                    authorityFrame: room.AuthorityFrame,
+                    inputs: LockStepTrace.InputsJson(sendInput));
+            }
+
             //广播该确定帧的所有玩家输入
             RoomMessageHelper.BroadCast(room, sendInput);
             Log.Info($"服务端：发送{room.AuthorityFrame} 广播消息");
@@ -77,7 +87,9 @@ namespace ET.Server
                 }
                 else
                 {
-                    oneFrameInputs.Inputs[playerId] = new LSInput();
+                    LSInput inputTmp = new LSInput();
+                    inputTmp.Reset();
+                    oneFrameInputs.Inputs[playerId] = inputTmp;
                 }
 
          

@@ -26,7 +26,7 @@ namespace ET.Client
         }
     }
 
-    [FriendOf(typeof(LSUnit))]
+    [FriendOf(typeof(LSPlayer))]
     [EntitySystemOf(typeof(LSUnitState))]
     [LSEntitySystemOf(typeof(LSUnitState))]
     [FriendOf(typeof(LSUnitState))]

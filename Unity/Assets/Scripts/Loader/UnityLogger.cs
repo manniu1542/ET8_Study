@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
@@ -25,7 +24,6 @@ namespace ET
         public void Warning(string msg)
         {
             UnityEngine.Debug.LogWarning(msg);
-            Write("Warning", msg);
         }
 
         public void Error(string msg)
@@ -76,23 +74,5 @@ namespace ET
         {
             UnityEngine.Debug.LogErrorFormat(message, args);
         }
-
-        ///<summary>日志写入</summary>
-        private static void Write(string type, string message)
-        {
-            if (!Logger.Instance.GetIsWriteLockStep()) return;
-            if (!message.StartsWith("-.-")) return;
-
-     
-
-            FileStream fs = new FileStream(Logger.Instance.GetLockStepLogPath(), FileMode.Append);
-            StreamWriter streamWriter = new StreamWriter(fs);
-            string value = $"{DateTime.Now} [{type}] \n{message}\n\n";
-            streamWriter.Write(value);
-            streamWriter.Close();
-            fs.Close();
-        }
-
-      
     }
 }

@@ -29,46 +29,46 @@ namespace ET.Client
         [EntitySystem]
         private static void Update(this LSUnitView self)
         {
-            LSUnit unit = self.GetUnit();
+            LSPlayer player = self.GetUnit();
 
-            Vector3 unitPos = unit.Position.ToVector3();
-            const float speed = 6f;
-            float speed2 = speed; // * self.Room().SpeedMultiply;
-
-            if (unitPos != self.Position)
-            {
-                float distance = (unitPos - self.Position).magnitude;
-                self.totalTime = distance / speed2;
-                self.t = 0; 
-                self.Position = unit.Position.ToVector3();
-                self.Rotation = unit.Rotation.ToQuaternion();
-            }
-
-            LSInput input = unit.GetComponent<LSInputComponent>().LSInput;
-            //动画移动表现
-            if (input.V != LVector2.zero)
-            {
-                // self.GetComponent<LSAnimatorComponent>().SetFloatValue("Speed", speed2);
-            }
-            else
-            {
-                // self.GetComponent<LSAnimatorComponent>().SetFloatValue("Speed", 0);
-            }
-
-            self.t += Time.deltaTime;
-            self.Transform.rotation = Quaternion.Lerp(self.Transform.rotation, self.Rotation, self.t / 1f);
-            self.Transform.position = Vector3.Lerp(self.Transform.position, self.Position, self.t / self.totalTime);
+            // Vector3 unitPos = unit.Position.ToVector3();
+            // const float speed = 6f;
+            // float speed2 = speed; // * self.Room().SpeedMultiply;
+            //
+            // if (unitPos != self.Position)
+            // {
+            //     float distance = (unitPos - self.Position).magnitude;
+            //     self.totalTime = distance / speed2;
+            //     self.t = 0; 
+            //     self.Position = unit.Position.ToVector3();
+            //     self.Rotation = unit.Rotation.ToQuaternion();
+            // }
+            //
+            // LSInput input = unit.GetComponent<LSInputComponent>().LSInput;
+            // //动画移动表现
+            // if (input.V != LVector2.zero)
+            // {
+            //     // self.GetComponent<LSAnimatorComponent>().SetFloatValue("Speed", speed2);
+            // }
+            // else
+            // {
+            //     // self.GetComponent<LSAnimatorComponent>().SetFloatValue("Speed", 0);
+            // }
+            //
+            // self.t += Time.deltaTime;
+            // self.Transform.rotation = Quaternion.Lerp(self.Transform.rotation, self.Rotation, self.t / 1f);
+            // self.Transform.position = Vector3.Lerp(self.Transform.position, self.Position, self.t / self.totalTime);
         }
 
-        public static LSUnit GetUnit(this LSUnitView self)
+        public static LSPlayer GetUnit(this LSUnitView self)
         {
-            LSUnit unit = self.Unit;
-            if (unit != null)
+            LSPlayer player = self.Unit;
+            if (player != null)
             {
-                return unit;
+                return player;
             }
 
-            self.Unit = (self.IScene as Room).LSWorld.GetComponent<LSUnitComponent>().GetChild<LSUnit>(self.Id);
+            self.Unit = (self.IScene as Room).LSWorld.GetComponent<LSPlayerComponent>().GetChild<LSPlayer>(self.Id);
             return self.Unit;
         }
     }

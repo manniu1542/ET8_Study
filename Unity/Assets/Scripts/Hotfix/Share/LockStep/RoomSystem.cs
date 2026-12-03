@@ -27,9 +27,19 @@ namespace ET
             self.FixedTimeCounter = new FixedTimeCounter(self.StartTime, 0, LSConstValue.UpdateInterval);
             //初始化同步世界
             LSWorld lsWorld = self.LSWorld;
+            lsWorld.InitRandomSeed();
             lsWorld.Frame = frame + 1;
             //同步世界添加同步Unit的组件
-            lsWorld.AddComponent<LSUnitComponent>();
+            lsWorld.AddComponent<LSPlayerComponent>();
+            // 创建loading界面
+            lsWorld.AddComponent<LSMapComponent,string>(self.Name);
+
+            // 同步前的准备工作：帧同步组件挂载（挂在 LSWorld，参与帧快照与回滚）
+            lsWorld.AddComponent<BuffComponent>();
+            lsWorld.AddComponent<SkillComponent>();
+            lsWorld.AddComponentWithId<FrameTimerComponent>(LSUpdaterOrlderConst.FrameTimerComponent);
+            lsWorld.AddComponentWithId<WorldCollisionComponent>(LSUpdaterOrlderConst.WorldCollisionComponent);
+
             //玩家网络信息，开始初始化玩家
             for (int i = 0; i < unitInfos.Count; ++i)
             {
@@ -47,12 +57,13 @@ namespace ET
         public static void Update(this Room self, OneFrameInputs oneFrameInputs)
         {
             LSWorld lsWorld = self.LSWorld;
+            int frame = lsWorld.Frame;
             // 设置输入到每个LSUnit身上
-            LSUnitComponent unitComponent = lsWorld.GetComponent<LSUnitComponent>();
+            LSPlayerComponent playerComponent = lsWorld.GetComponent<LSPlayerComponent>();
             foreach (var kv in oneFrameInputs.Inputs)
             {
-                LSUnit lsUnit = unitComponent.GetChild<LSUnit>(kv.Key);
-                LSInputComponent lsInputComponent = lsUnit.GetComponent<LSInputComponent>();
+                LSPlayer lsPlayer = playerComponent.GetChild<LSPlayer>(kv.Key);
+                LSInputComponent lsInputComponent = lsPlayer.GetComponent<LSInputComponent>();
                 lsInputComponent.LSInput = kv.Value;
             }
 
@@ -64,13 +75,17 @@ namespace ET
             }
 
             lsWorld.Update();
-    
-      
-          
-            foreach (var kv in oneFrameInputs.Inputs.OrderBy(x => x.Key))
+
+            if (LockStepTrace.Enabled)
             {
-                LSUnit lsUnit = unitComponent.GetChild<LSUnit>(kv.Key);
-                Log.LockStepWarning($"帧:{lsWorld.Frame},玩家{lsUnit.Id},位置{lsUnit.Position},旋转{lsUnit.Rotation}");
+                LockStepTrace.Log(
+                    LockStepTrace.EvFrameEnd,
+                    frame,
+                    hash: self.IsReplay ? 0 : self.FrameBuffer.GetHash(frame),
+                    authorityFrame: self.AuthorityFrame,
+                    predictionFrame: self.PredictionFrame,
+                    inputs: LockStepTrace.InputsJson(oneFrameInputs),
+                    units: LockStepTrace.UnitsJson(self));
             }
         }
 

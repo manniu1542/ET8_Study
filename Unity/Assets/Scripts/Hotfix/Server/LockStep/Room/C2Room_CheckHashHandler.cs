@@ -10,9 +10,20 @@ namespace ET.Server
         {
             Room room = root.GetComponent<Room>();
             long hash = room.FrameBuffer.GetHash(message.Frame);
-            
-            
-            
+
+            if (LockStepTrace.Enabled)
+            {
+                LockStepTrace.Log(
+                    LockStepTrace.EvHashCheck,
+                    message.Frame,
+                    authorityFrame: room.AuthorityFrame,
+                    equal: message.Hash == hash,
+                    detail: $"clientHash={message.Hash} serverHash={hash}",
+                    clientHash: message.Hash,
+                    serverHash: hash,
+                    clientId: message.PlayerId.ToString());
+            }
+
             //比对失败。服务端把这一帧的 服务端数据发送给客户端
              if (message.Hash != hash)
             {

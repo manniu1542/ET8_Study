@@ -4,7 +4,7 @@ namespace ET
 {
 	[ComponentOf(typeof(LSWorld))]
 	[MemoryPackable]
-	public partial class LSUnitComponent: LSEntity, IAwake, ISerializeToEntity
+	public partial class LSPlayerComponent: LSEntity, IAwake, ISerializeToEntity
 	{
 	}
 }

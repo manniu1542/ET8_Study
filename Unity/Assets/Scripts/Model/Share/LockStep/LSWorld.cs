@@ -2,6 +2,7 @@ using MongoDB.Bson.Serialization.Attributes;
 using System;
 using System.Collections.Generic;
 using MemoryPack;
+using Random = Lockstep.Math.Random;
 
 namespace ET
 {
@@ -20,6 +21,10 @@ namespace ET
         public static Lockstep.Math.Random GetRandom(this LSEntity entity)
         {
             return entity.LSWorld().Random;
+        }
+        public static void InitRandomSeed(this LSWorld world,uint randomSeed = 100)
+        {
+            world.Random = new Random(randomSeed);
         }
     }
 

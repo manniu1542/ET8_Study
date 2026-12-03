@@ -64,16 +64,6 @@ namespace ET
             }
             GetLog().Warning(msg);
         }
-        public static void LockStepWarning(string msg)
-        {
-          
-            if (Options.Instance.LogLevel > WarningLevel)
-            {
-                return;
-            }
-            GetLog().Warning("-.-"+msg);
-        }
-
         public static void Error(string msg)
         {
             StackTrace st = new(1, true);

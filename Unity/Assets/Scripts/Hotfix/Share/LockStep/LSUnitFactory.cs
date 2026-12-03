@@ -2,16 +2,15 @@
 {
     public static partial class LSUnitFactory
     {
-        public static LSUnit Init(LSWorld lsWorld, LockStepUnitInfo unitInfo)
+        public static LSPlayer Init(LSWorld lsWorld, LockStepUnitInfo unitInfo)
         {
-	        LSUnitComponent lsUnitComponent = lsWorld.GetComponent<LSUnitComponent>();
-	        LSUnit lsUnit = lsUnitComponent.AddChildWithId<LSUnit>(unitInfo.PlayerId);
-			
-	        lsUnit.Position = unitInfo.Position;
-	        lsUnit.Rotation = unitInfo.Rotation;
+	        LSPlayerComponent lsPlayerComponent = lsWorld.GetComponent<LSPlayerComponent>();
+	        LSPlayer lsPlayer = lsPlayerComponent.AddChildWithId<LSPlayer>(unitInfo.PlayerId);
+	        lsPlayer.ResourcesCount = unitInfo.ResourcesCount;
+	   
 
-			lsUnit.AddComponent<LSInputComponent>();
-            return lsUnit;
+			lsPlayer.AddComponent<LSInputComponent>();
+            return lsPlayer;
         }
     }
 }

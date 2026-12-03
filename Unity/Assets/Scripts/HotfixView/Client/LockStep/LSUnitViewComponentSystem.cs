@@ -21,13 +21,14 @@ namespace ET.Client
         public static async ETTask InitAsync(this LSUnitViewComponent self)
         {
             Room room = self.Room();
-            LSUnitComponent lsUnitComponent = room.LSWorld.GetComponent<LSUnitComponent>();
+            LSPlayerComponent lsPlayerComponent = room.LSWorld.GetComponent<LSPlayerComponent>();
             Scene root = self.Root();
             int idx = 0;
+            return;
             //TODO:帧同步玩家的初始化  
             foreach (long playerId in room.PlayerIds)
             {
-                LSUnit lsUnit = lsUnitComponent.GetChild<LSUnit>(playerId);
+                LSPlayer lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(playerId);
                 string assetsName = $"Assets/Bundles/Unit/Unit.prefab";
                 GameObject prefab = await room.GetComponent<ResourcesLoaderComponent>().LoadAssetAsync<GameObject>(assetsName);
                 // bool isPlayer1 = ++idx % 2 == 0;
@@ -35,17 +36,17 @@ namespace ET.Client
                 // GameObject prefab = bundleGameObject.Get<GameObject>(playerResName);
                 //
                 GlobalComponent globalComponent = root.GetComponent<GlobalComponent>();
-                GameObject unitGo = UnityEngine.Object.Instantiate(prefab, globalComponent.Unit, true);
-                unitGo.transform.position = lsUnit.Position.ToVector3();
+                // GameObject unitGo = UnityEngine.Object.Instantiate(prefab, globalComponent.Unit, true);
+                // unitGo.transform.position = lsUnit.Position.ToVector3();
                 //
-                LSUnitView lsUnitView = self.AddChildWithId<LSUnitView, GameObject>(lsUnit.Id, unitGo);
+                // LSUnitView lsUnitView = self.AddChildWithId<LSUnitView, GameObject>(lsUnit.Id, unitGo);
                 // string racResName = isPlayer1 ? "Frank_Fighting_Part1" : "Frank_Fighting_Set2";
                 // RuntimeAnimatorController rac = await room.GetComponent<ResourcesLoaderComponent>()
                 //         .LoadAssetAsync<RuntimeAnimatorController>(racResName);
                 // lsUnitView.AddComponent<LSAnimatorComponent, RuntimeAnimatorController>(rac);
                 //给unit添加 状态组件
 
-                lsUnitView.AddComponent<LSUnitState, StateMachineExecutor>(unitGo.GetComponent<StateMachineExecutor>());
+                // lsUnitView.AddComponent<LSUnitState, StateMachineExecutor>(unitGo.GetComponent<StateMachineExecutor>());
             }
         }
     }

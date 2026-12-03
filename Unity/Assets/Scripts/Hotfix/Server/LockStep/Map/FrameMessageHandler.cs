@@ -37,9 +37,18 @@ namespace ET.Server
                 return;
             }
 
-            Log.Info($"服务端收到的值打印： {message.Input}");
-
             oneFrameInputs.Inputs[message.PlayerId] = message.Input;
+
+            if (LockStepTrace.Enabled)
+            {
+                LockStepTrace.Log(
+                    LockStepTrace.EvInputReceived,
+                    message.Frame,
+                    authorityFrame: room.AuthorityFrame,
+                    detail: $"player={message.PlayerId} input={message.Input}",
+                    inputs: LockStepTrace.InputsJson(oneFrameInputs),
+                    clientId: message.PlayerId.ToString());
+            }
 
        
 

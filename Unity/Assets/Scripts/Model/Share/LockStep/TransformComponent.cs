@@ -11,14 +11,20 @@ namespace ET
 
         public LQuaternion Rotation { get; set; }
 
+        [MemoryPackIgnore]
+        [BsonIgnore]
         public LVector3 forward => this.Rotation * LVector3.forward;
-
+        [MemoryPackIgnore]
+        [BsonIgnore]
         public LVector3 up => this.Rotation * LVector3.up;
-
+       [MemoryPackIgnore]
+        [BsonIgnore]
         public LVector3 down => this.Rotation * LVector3.down;
-
+        [MemoryPackIgnore]
+        [BsonIgnore]
         public LVector3 right => this.Rotation * LVector3.right;
-
+       [MemoryPackIgnore]
+        [BsonIgnore]
         public LVector3 left => this.Rotation * LVector3.left;
     }
 }

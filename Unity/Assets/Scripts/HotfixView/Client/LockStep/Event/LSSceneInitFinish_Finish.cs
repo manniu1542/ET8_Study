@@ -1,0 +1,92 @@
+
+using Lockstep.Math;
+using UnityEngine;
+
+namespace ET.Client
+{
+    [FriendOf(typeof(BSceneRegistryViewComponent))]
+    [FriendOf(typeof(LSMapComponent))]
+    [Event(SceneType.LockStep)]
+    public class LSSceneInitFinish_Finish : AEvent<Scene, LSSceneInitFinish>
+    {
+        protected override async ETTask Run(Scene clientScene, LSSceneInitFinish args)
+        {
+            Room room = clientScene.GetComponent<Room>();
+
+            //初始化地图元素；
+            InitMapGameObejct(room);
+            //玩家建筑位置基础信息；
+            
+            
+            
+            // 初始化所有玩家角色
+            await room.AddComponent<LSUnitViewComponent>().InitAsync();
+            // 添加帧同步相机组件
+            room.AddComponent<LSCameraComponent>();
+
+            if (!room.IsReplay)
+            {
+                // 添加帧同步操作组件
+                room.AddComponent<LSOperaComponent>();
+            }
+
+            await UIHelper.Remove(clientScene, UIType.UILSLobby);
+            await ETTask.CompletedTask;
+        }
+        //初始化默认地图
+        public static void InitMapGameObejct(Room room)
+        {
+            var gamePool = room.GetComponent<GamePoolComponent>();
+            BSceneRegistryViewComponent bSceneRegistryView = room.GetComponent<BSceneRegistryViewComponent>();
+            LSMapComponent lsMap = room.LSWorld.GetComponent<LSMapComponent>();
+            //根据地图障碍物信息 初始化 地图元素。
+            var goGround = gamePool.CreateNewObject("Ground", bSceneRegistryView.Map);
+            goGround.transform.position = new Vector3(0, -0.5f, 0);
+            goGround.transform.localScale = new Vector3(lsMap.mapConfig.Width / 10, 1, lsMap.mapConfig.Height / 10);
+            goGround.transform.rotation = Quaternion.identity;
+
+            //墙元素
+
+            foreach (LVector2Int cell in lsMap.hsStaticBlocked)
+            {
+                var wall = gamePool.CreateNewObject("Wall", bSceneRegistryView.StaticOb);
+                wall.name = "Wall_" + cell.x + "_" + cell.y;
+                wall.transform.position = lsMap.CellToWorld(cell).ToVector3();
+                wall.transform.localScale = new Vector3(lsMap.mapConfig.CellSize, 1, lsMap.mapConfig.CellSize);
+            }
+        }
+        
+        //初始化默认玩家信息
+        
+        // private void SpawnSide(Base basePrefab, Unit unitPrefab, RTSFaction faction,
+        // Vector3 basePosition, int unitCount, int seedOffset)
+        // {
+        //     if (basePrefab != null)
+        //     {
+        //         Base baseInstance = Instantiate(basePrefab, basePosition, Quaternion.identity);
+        //         SetFactionOnAll(baseInstance.gameObject, faction);
+        //     }
+        //
+        //     if (unitPrefab == null || unitCount <= 0) return;
+        //
+        //     for (int i = 0; i < unitCount; i++)
+        //     {
+        //         float angle = (i / (float)unitCount) * Mathf.PI * 2f + seedOffset * 0.01f;
+        //         Vector3 offset = new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * unitRingRadius;
+        //         Unit unit = Instantiate(unitPrefab, basePosition + offset, Quaternion.identity);
+        //         SetFactionOnAll(unit.gameObject, faction);
+        //     }
+        // }
+        //
+        // private static void SetFactionOnAll(GameObject instance, RTSFaction faction)
+        // {
+        //     if (instance == null) return;
+        //     RTSEntity[] entities = instance.GetComponents<RTSEntity>();
+        //     for (int i = 0; i < entities.Length; i++)
+        //     {
+        //         entities[i].SetFaction(faction);
+        //     }
+        // }
+        
+    }
+}
