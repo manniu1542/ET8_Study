@@ -28,7 +28,7 @@ message C2Room_ChangeSceneFinish // IRoomMessage
 	int64 PlayerId = 1;
 }
 
-message LockStepUnitInfo
+message LockStepPlayerInfo
 {
 	int64 PlayerId = 1;
 	int32 ResourcesCount = 1;
@@ -40,7 +40,7 @@ message LockStepUnitInfo
 message Room2C_Start // IMessage
 {
 	int64 StartTime = 1;
-	repeated LockStepUnitInfo UnitInfo = 2;
+	repeated LockStepPlayerInfo PlayerInfo = 2;
 }
 
 message FrameMessage // IMessage
@@ -77,7 +77,7 @@ message Room2C_CheckHashFail // IMessage
 message G2C_Reconnect // IMessage
 {
 	int64 StartTime = 1;
-	repeated LockStepUnitInfo UnitInfos = 2;
+	repeated LockStepPlayerInfo UnitInfos = 2;
 	int32 Frame = 3;
 }
 

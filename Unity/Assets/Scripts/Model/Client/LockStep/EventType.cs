@@ -9,9 +9,6 @@
     {
     }
     
-    public struct LSUpdateEvent
-    {
-        
-    }
+  
     
 }

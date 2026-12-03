@@ -7,7 +7,7 @@ namespace ET
     {
         public GameObject GameObject { get; set; }
         public Transform Transform { get; set; }
-        public EntityRef<LSPlayer> Unit;
+        public EntityRef<LSUnit> Unit;
         public Vector3 Position;
         public Quaternion Rotation;
         public float totalTime;

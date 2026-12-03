@@ -24,7 +24,7 @@ namespace ET.Client
             room.LSWorld = new LSWorld(SceneType.LockStepClient);
 
             //初始化数据层内容。
-            room.Init(waitRoom2CStart.Message.UnitInfo, waitRoom2CStart.Message.StartTime);
+            room.Init(waitRoom2CStart.Message.PlayerInfo, waitRoom2CStart.Message.StartTime);
             
             //客户端的帧消息 处理
             room.AddComponent<LSClientUpdater>();

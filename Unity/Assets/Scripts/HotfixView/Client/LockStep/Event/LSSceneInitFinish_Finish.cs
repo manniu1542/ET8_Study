@@ -21,6 +21,8 @@ namespace ET.Client
             
             // 初始化所有玩家角色
             await room.AddComponent<LSUnitViewComponent>().InitAsync();
+            // RTS 选择管理器（点击 / 框选 / 右键命令）
+            room.AddComponent<LSSelectionManagerComponent>();
             // 添加帧同步相机组件
             room.AddComponent<LSCameraComponent>();
 

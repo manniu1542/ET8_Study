@@ -5,27 +5,7 @@ using ZHFSM;
 
 namespace ET.Client
 {
-    [Event(SceneType.Room)]
-    public class LSUpdateEventHandler : AEvent<Room, LSUpdateEvent>
-    {
-        protected override async ETTask Run(Room room, LSUpdateEvent args)
-        {
-          
-            if(room.Id>100)return; //客户端跟服务端都在unity中跑。会出现这个情况。忽略服务端的
-                
-            LSUnitViewComponent lsUnitComponent = room.GetComponent<LSUnitViewComponent>();
-         
-            //view层的 同步数据
-            foreach (long playerId in room.PlayerIds)
-            {
-                LSUnitView lsUnit = lsUnitComponent.GetChild<LSUnitView>(playerId);
-                lsUnit?.GetComponent<LSUnitState>()?.LSUpdate();
-            }
-
-            await ETTask.CompletedTask;
-        }
-    }
-
+   
     [FriendOf(typeof(LSPlayer))]
     [EntitySystemOf(typeof(LSUnitState))]
     [LSEntitySystemOf(typeof(LSUnitState))]

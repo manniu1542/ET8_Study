@@ -191,7 +191,7 @@ namespace ET
         public long StartTime { get; set; }
 
         [MemoryPackOrder(4)]
-        public List<LockStepUnitInfo> UnitInfos { get; set; } = new();
+        public List<LockStepPlayerInfo> UnitInfos { get; set; } = new();
 
         [MemoryPackOrder(5)]
         public int Frame { get; set; }

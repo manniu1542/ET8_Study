@@ -19,17 +19,62 @@ namespace ET.Client
         [LSEntitySystem]
         private static void LSRollback(this LSUnitView self)
         {
-            //LSUnit unit = self.GetUnit();
-            //self.Transform.position = unit.Position.ToVector();
-            //self.Transform.rotation = unit.Rotation.ToQuaternion();
-            //self.t = 0;
-            //self.totalTime = 0;
+            LSUnit unit = self.GetUnit();
+            if (unit == null)
+            {
+                return;
+            }
+            TransformComponent transform = unit.GetComponent<TransformComponent>();
+            if (transform == null)
+            {
+                return;
+            }
+
+            self.Transform.position = transform.Position.ToVector3();
+            self.Transform.rotation = transform.Rotation.ToQuaternion();
+            self.Position = self.Transform.position;
+            self.Rotation = self.Transform.rotation;
+            self.t = 0;
+            self.totalTime = 0;
         }
 
         [EntitySystem]
         private static void Update(this LSUnitView self)
         {
-            LSPlayer player = self.GetUnit();
+            LSUnit unit = self.GetUnit();
+            if (unit == null)
+            {
+                return;
+            }
+            TransformComponent transform = unit.GetComponent<TransformComponent>();
+            if (transform == null)
+            {
+                return;
+            }
+
+            UnityEngine.Vector3 unitPos = transform.Position.ToVector3();
+            const float speed = 6f;
+
+            if (unitPos != self.Position)
+            {
+                float distance = (unitPos - self.Position).magnitude;
+                self.totalTime = distance / speed;
+                self.t = 0;
+                self.Position = unitPos;
+                self.Rotation = transform.Rotation.ToQuaternion();
+            }
+
+            self.t += UnityEngine.Time.deltaTime;
+            if (self.totalTime > 0)
+            {
+                self.Transform.rotation = UnityEngine.Quaternion.Lerp(self.Transform.rotation, self.Rotation, self.t / 1f);
+                self.Transform.position = UnityEngine.Vector3.Lerp(self.Transform.position, self.Position, self.t / self.totalTime);
+            }
+            else
+            {
+                self.Transform.position = self.Position;
+                self.Transform.rotation = self.Rotation;
+            }
 
             // Vector3 unitPos = unit.Position.ToVector3();
             // const float speed = 6f;
@@ -60,15 +105,15 @@ namespace ET.Client
             // self.Transform.position = Vector3.Lerp(self.Transform.position, self.Position, self.t / self.totalTime);
         }
 
-        public static LSPlayer GetUnit(this LSUnitView self)
+        public static LSUnit GetUnit(this LSUnitView self)
         {
-            LSPlayer player = self.Unit;
-            if (player != null)
+            LSUnit unit = self.Unit;
+            if (unit != null)
             {
-                return player;
+                return unit;
             }
 
-            self.Unit = (self.IScene as Room).LSWorld.GetComponent<LSPlayerComponent>().GetChild<LSPlayer>(self.Id);
+            self.Unit = (self.IScene as Room).LSWorld.GetComponent<LSUnitComponent>().GetChild<LSUnit>(self.Id);
             return self.Unit;
         }
     }

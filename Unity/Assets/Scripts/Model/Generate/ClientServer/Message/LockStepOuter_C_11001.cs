@@ -126,12 +126,12 @@ namespace ET
     }
 
     [MemoryPackable]
-    [Message(LockStepOuter.LockStepUnitInfo)]
-    public partial class LockStepUnitInfo : MessageObject
+    [Message(LockStepOuter.LockStepPlayerInfo)]
+    public partial class LockStepPlayerInfo : MessageObject
     {
-        public static LockStepUnitInfo Create(bool isFromPool = false)
+        public static LockStepPlayerInfo Create(bool isFromPool = false)
         {
-            return ObjectPool.Instance.Fetch(typeof(LockStepUnitInfo), isFromPool) as LockStepUnitInfo;
+            return ObjectPool.Instance.Fetch(typeof(LockStepPlayerInfo), isFromPool) as LockStepPlayerInfo;
         }
 
         [MemoryPackOrder(0)]
@@ -176,7 +176,7 @@ namespace ET
         public long StartTime { get; set; }
 
         [MemoryPackOrder(1)]
-        public List<LockStepUnitInfo> UnitInfo { get; set; } = new();
+        public List<LockStepPlayerInfo> PlayerInfo { get; set; } = new();
 
         public override void Dispose()
         {
@@ -186,7 +186,7 @@ namespace ET
             }
 
             this.StartTime = default;
-            this.UnitInfo.Clear();
+            this.PlayerInfo.Clear();
 
             ObjectPool.Instance.Recycle(this);
         }
@@ -350,7 +350,7 @@ namespace ET
         public long StartTime { get; set; }
 
         [MemoryPackOrder(1)]
-        public List<LockStepUnitInfo> UnitInfos { get; set; } = new();
+        public List<LockStepPlayerInfo> UnitInfos { get; set; } = new();
 
         [MemoryPackOrder(2)]
         public int Frame { get; set; }
@@ -447,7 +447,7 @@ namespace ET
         public const ushort G2C_Match = 11003;
         public const ushort Match2G_NotifyMatchSuccess = 11004;
         public const ushort C2Room_ChangeSceneFinish = 11005;
-        public const ushort LockStepUnitInfo = 11006;
+        public const ushort LockStepPlayerInfo = 11006;
         public const ushort Room2C_Start = 11007;
         public const ushort FrameMessage = 11008;
         public const ushort OneFrameInputs = 11009;

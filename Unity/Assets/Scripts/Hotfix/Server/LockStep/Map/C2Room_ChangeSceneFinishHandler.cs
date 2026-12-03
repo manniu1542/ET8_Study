@@ -25,13 +25,13 @@ namespace ET.Server
             room2CStart.StartTime = TimeInfo.Instance.ServerFrameTime();
             foreach (RoomPlayer rp in roomServerComponent.Children.Values)
             {
-                LockStepUnitInfo lockStepUnitInfo = LockStepUnitInfo.Create();
+                LockStepPlayerInfo lockStepUnitInfo = LockStepPlayerInfo.Create();
                 lockStepUnitInfo.PlayerId = rp.Id;
                 lockStepUnitInfo.ResourcesCount = 1000;
-                room2CStart.UnitInfo.Add(lockStepUnitInfo);
+                room2CStart.PlayerInfo.Add(lockStepUnitInfo);
             }
 
-            room.Init(room2CStart.UnitInfo, room2CStart.StartTime);
+            room.Init(room2CStart.PlayerInfo, room2CStart.StartTime);
             //帧同步驱动器,
             room.AddComponent<LSServerUpdater>();
 

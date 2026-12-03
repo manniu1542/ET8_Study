@@ -17,7 +17,7 @@ namespace ET.Server
             foreach (long playerId in room.PlayerIds)
             {
                 LSPlayer lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(playerId);
-                LockStepUnitInfo lockStepUnitInfo = LockStepUnitInfo.Create();
+                LockStepPlayerInfo lockStepUnitInfo = LockStepPlayerInfo.Create();
                 lockStepUnitInfo.PlayerId = playerId;
                 lockStepUnitInfo.ResourcesCount = lsPlayer.ResourcesCount;
                 response.UnitInfos.Add(lockStepUnitInfo);    
