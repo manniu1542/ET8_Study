@@ -35,22 +35,22 @@ namespace ET
                 }
                 LSTargetComponent targetComp = attacker.GetComponent<LSTargetComponent>();
                 LSAttackComponent attack = attacker.GetComponent<LSAttackComponent>();
-                TransformComponent attackerTransform = attacker.GetComponent<TransformComponent>();
-                if (targetComp == null || !targetComp.HasTarget || attack == null || attackerTransform == null)
+                LSTransformComponent attackerLsTransform = attacker.GetComponent<LSTransformComponent>();
+                if (targetComp == null || !targetComp.HasTarget || attack == null || attackerLsTransform == null)
                 {
                     continue;
                 }
 
                 LSUnit target = unitComponent.GetUnit(targetComp.TargetUnitId);
                 LSHealthComponent targetHealth = target?.GetComponent<LSHealthComponent>();
-                TransformComponent targetTransform = target?.GetComponent<TransformComponent>();
-                if (targetHealth == null || targetHealth.IsDead || targetTransform == null)
+                LSTransformComponent targetLsTransform = target?.GetComponent<LSTransformComponent>();
+                if (targetHealth == null || targetHealth.IsDead || targetLsTransform == null)
                 {
                     targetComp.TargetUnitId = 0;
                     continue;
                 }
 
-                LFloat distance = (targetTransform.Position - attackerTransform.Position).magnitude;
+                LFloat distance = (targetLsTransform.Position - attackerLsTransform.Position).magnitude;
                 if (distance > attack.AttackRange)
                 {
                     continue;
@@ -63,13 +63,13 @@ namespace ET
                 attack.LastAttackFrame = frame;
                 if (attack.ProjectileConfigId > 0)
                 {
-                    LVector3 dir = (targetTransform.Position - attackerTransform.Position).normalized;
-                    LSRTSUnitFactory.CreateProjectile(world, attacker.PlayerId, attacker.Faction,
-                        attackerTransform.Position, dir * new LFloat(20), attack.Damage, target.Id, 300);
+                    LVector3 dir = (targetLsTransform.Position - attackerLsTransform.Position).normalized;
+                    // LSUnitCreator.AddProjectile(world, attacker.PlayerId, attacker.Faction, attack.ProjectileConfigId,
+                    //     attackerTransform.Position, dir * new LFloat(20), attack.Damage, target.Id, 300);
                 }
                 else
                 {
-                    LSHealthSystem.Damage(targetHealth, attack.Damage);
+                    // LSHealthSystem.Damage(targetHealth, attack.Damage);
                 }
             }
         }

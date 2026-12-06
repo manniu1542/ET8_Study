@@ -59,7 +59,9 @@
 //                 Vector3 pos = transform != null ? transform.Position.ToVector3() : Vector3.zero;
 //                 GameObject go = Object.Instantiate(prefab, pos, Quaternion.identity);
 //
-//                 if (unit is LSBuilding)
+//                 if (unit.ConfigId == LSUnitConfigId.Base
+//                     || unit.ConfigId == LSUnitConfigId.Spawner
+//                     || unit.ConfigId == LSUnitConfigId.ResourceGenerator)
 //                 {
 //                     LSBuildingView view = viewComponent.AddChildWithId<LSBuildingView, GameObject>(id, go);
 //                     view.AddComponent<LSHealthBarComponent, Transform>(go.transform.Find("HealthBar/Fill"));
@@ -67,7 +69,7 @@
 //                         (int)LSSelectableComponent.SelectType.Building);
 //                     selectable.UnitId = id;
 //                 }
-//                 else if (unit is LSArmyUnit)
+//                 else if (unit.ConfigId == LSUnitConfigId.Melee || unit.ConfigId == LSUnitConfigId.Ranged)
 //                 {
 //                     LSArmyUnitView view = viewComponent.AddChildWithId<LSArmyUnitView, GameObject>(id, go);
 //                     view.AddComponent<LSHealthBarComponent, Transform>(go.transform.Find("HealthBar/Fill"));
@@ -75,7 +77,7 @@
 //                         (int)LSSelectableComponent.SelectType.Unit);
 //                     selectable.UnitId = id;
 //                 }
-//                 else if (unit is LSProjectile)
+//                 else if (unit.ConfigId == LSUnitConfigId.Projectile)
 //                 {
 //                     LSProjectileView view = viewComponent.AddChildWithId<LSProjectileView, GameObject>(id, go);
 //                     view.AddComponent<LSTrailComponent, Transform>(go.transform);
@@ -102,19 +104,20 @@
 //
 //         private static string PrefabPath(LSUnit unit)
 //         {
-//             if (unit is LSBuilding)
+//             switch (unit.ConfigId)
 //             {
-//                 return "Assets/Bundles/RTS/Building.prefab";
+//                 case LSUnitConfigId.Base:
+//                 case LSUnitConfigId.Spawner:
+//                 case LSUnitConfigId.ResourceGenerator:
+//                     return "Assets/Bundles/RTS/Building.prefab";
+//                 case LSUnitConfigId.Melee:
+//                 case LSUnitConfigId.Ranged:
+//                     return "Assets/Bundles/RTS/Unit.prefab";
+//                 case LSUnitConfigId.Projectile:
+//                     return "Assets/Bundles/RTS/Projectile.prefab";
+//                 default:
+//                     return null;
 //             }
-//             if (unit is LSArmyUnit)
-//             {
-//                 return "Assets/Bundles/RTS/Unit.prefab";
-//             }
-//             if (unit is LSProjectile)
-//             {
-//                 return "Assets/Bundles/RTS/Projectile.prefab";
-//             }
-//             return null;
 //         }
 //     }
 // }

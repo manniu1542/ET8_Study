@@ -191,7 +191,7 @@ namespace ET
         public long StartTime { get; set; }
 
         [MemoryPackOrder(4)]
-        public List<LockStepUnitInfo> UnitInfos { get; set; } = new();
+        public List<LockStepPlayerInfo> PlayerInfos { get; set; } = new();
 
         [MemoryPackOrder(5)]
         public int Frame { get; set; }
@@ -207,7 +207,7 @@ namespace ET
             this.Error = default;
             this.Message = default;
             this.StartTime = default;
-            this.UnitInfos.Clear();
+            this.PlayerInfos.Clear();
             this.Frame = default;
 
             ObjectPool.Instance.Recycle(this);

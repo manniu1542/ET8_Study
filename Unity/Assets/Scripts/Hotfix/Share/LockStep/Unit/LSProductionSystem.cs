@@ -48,14 +48,12 @@ namespace ET
                 production.TimerFrame = 0;
                 --production.QueueCount;
 
-                LSArmyUnitType armyType = production.ProduceConfigId == 2
-                    ? LSArmyUnitType.Ranged
-                    : LSArmyUnitType.Melee;
+                int configId = LSUnitConfigId.FromProduceConfigId(production.ProduceConfigId);
 
-                LVector3 spawnPos = building.GetComponent<TransformComponent>().Position
+                LVector3 spawnPos = building.GetComponent<LSTransformComponent>().Position
                                     + new LVector3(new LFloat(2), LFloat.zero, LFloat.zero);
-                LSRTSUnitFactory.CreateArmyUnit(world, building.PlayerId, building.Faction, armyType,
-                    spawnPos, 100, new LFloat(5), new LFloat(1), 10, 100);
+                // LSUnitCreator.AddArmyUnit(world, building.PlayerId, building.Faction, configId,
+                //     spawnPos, 100, new LFloat(5), new LFloat(1), 10, 100);
             }
         }
     }

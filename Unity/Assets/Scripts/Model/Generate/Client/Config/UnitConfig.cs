@@ -61,14 +61,14 @@ namespace ET
 	{
 		/// <summary>Id</summary>
 		public int Id { get; set; }
-		/// <summary>Type</summary>
-		public int Type { get; set; }
-		/// <summary>名字</summary>
+		/// <summary>建筑名</summary>
 		public string Name { get; set; }
-		/// <summary>位置</summary>
-		public int Position { get; set; }
-		/// <summary>身高</summary>
-		public int Height { get; set; }
+		/// <summary>类型</summary>
+		public int Type { get; set; }
+		/// <summary>资源名</summary>
+		public string Res { get; set; }
+		/// <summary>需要的脚本类型</summary>
+		public string[] arrScr { get; set; }
 
 	}
 }

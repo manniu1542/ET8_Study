@@ -36,17 +36,12 @@ namespace ET
         }
 
         [LSEntitySystem]
-        private static void LSUpdate(this ET.LSMapComponent self)
-        {
-        }
-
-        [LSEntitySystem]
         private static void LSRollback(this ET.LSMapComponent self)
         {
             using var list = ListComponent<LVector2Int>.Create();
             list.AddRange(self.hsStaticBlocked);
             list.AddRange(self.hsDynamicBlocked);
-        
+
             self.pathFinding.UpdateAllObstacle(list);
         }
 
@@ -59,7 +54,6 @@ namespace ET
                 return;
             }
 
-            
             self.GetStaticObstacles(self.mapConfig);
             self.pathFinding.InitMap(self.mapConfig.Width,
                 self.mapConfig.Height,
@@ -71,10 +65,74 @@ namespace ET
         {
         }
 
+        /// <summary>
+        /// 计算建筑占地格子。
+        /// 约定 BuildConfig.scaleX 为行数、scaleZ 为列数，单位都是格子数。
+        /// 点击格作为占地的右下角，行列都向更小的格子索引扩展：
+        /// 例如 2 行 1 列、点击在 (行3,列3)，则占用 (行2,列3) 与 (行3,列3)。
+        /// LVector2Int 中 x 为列、y 为行，与 WorldToCell 保持一致。
+        /// </summary>
+        public static void GetBuildCells(this LSMapComponent self, LVector3 clickGroundPos, int buildID, List<LVector2Int> cells)
+        {
+            cells?.Clear();
+            if (cells == null || self.mapConfig == null)
+                return;
+
+            if (!UnitConfigCategory.Instance.Contain(buildID))
+                return;
+
+            UnitConfig unitConfig = UnitConfigCategory.Instance.Get(buildID);
+            if (unitConfig.Type != (int)LSUnitType.Build)
+                return;
+
+            if (!BuildConfigCategory.Instance.Contain(buildID))
+                return;
+
+            BuildConfig buildConfig = BuildConfigCategory.Instance.Get(buildID);
+            int rowCount = buildConfig.scaleX > 0 ? buildConfig.scaleX : 1;
+            int colCount = buildConfig.scaleZ > 0 ? buildConfig.scaleZ : 1;
+
+            LVector2Int clickCell = self.WorldToCell(clickGroundPos);
+            int minCol = clickCell.x - (colCount - 1);
+            int minRow = clickCell.y - (rowCount - 1);
+
+            for (int col = minCol; col <= clickCell.x; col++)
+            {
+                for (int row = minRow; row <= clickCell.y; row++)
+                {
+                    cells.Add(new LVector2Int(col, row));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 检测建筑占地的所有格子是否可用。非建筑单位不做占位校验。
+        /// </summary>
+        public static bool IsCreateBuild(this LSMapComponent self, LVector3 clickGroundPos, int buildID)
+        {
+            if (!UnitConfigCategory.Instance.Contain(buildID))
+                return true;
+
+            if (UnitConfigCategory.Instance.Get(buildID).Type != (int)LSUnitType.Build)
+                return true;
+
+            using var cells = ListComponent<LVector2Int>.Create();
+            self.GetBuildCells(clickGroundPos, buildID, cells);
+            if (cells.Count == 0)
+                return false;
+
+            foreach (LVector2Int cell in cells)
+            {
+                if (!self.IsWalkable(cell))
+                    return false;
+            }
+
+            return true;
+        }
+
         //添加动态障碍
         public static void AddDynamicOb(this LSMapComponent self, LVector2Int v2Int)
         {
-            
             self.hsDynamicBlocked.Add(v2Int);
             self.pathFinding.UpdateDynamicObstacle(v2Int, true);
         }
@@ -82,9 +140,36 @@ namespace ET
         //移除动态障碍
         public static void RemoveDynamicOb(this LSMapComponent self, LVector2Int v2Int)
         {
-            
             self.hsDynamicBlocked.Remove(v2Int);
             self.pathFinding.UpdateDynamicObstacle(v2Int, false);
+        }
+
+        /// <summary>创建建筑时，把建筑占地的所有格子加入动态障碍。</summary>
+        public static void AddBuildObstacle(this LSMapComponent self, LVector3 clickGroundPos, int buildID)
+        {
+            if (self.pathFinding == null)
+                return;
+
+            using var cells = ListComponent<LVector2Int>.Create();
+            self.GetBuildCells(clickGroundPos, buildID, cells);
+            foreach (LVector2Int cell in cells)
+            {
+                self.AddDynamicOb(cell);
+            }
+        }
+
+        /// <summary>移除建筑时，清除建筑占地的所有动态障碍格子。</summary>
+        public static void RemoveBuildObstacle(this LSMapComponent self, LVector3 clickGroundPos, int buildID)
+        {
+            if (self.pathFinding == null)
+                return;
+
+            using var cells = ListComponent<LVector2Int>.Create();
+            self.GetBuildCells(clickGroundPos, buildID, cells);
+            foreach (LVector2Int cell in cells)
+            {
+                self.RemoveDynamicOb(cell);
+            }
         }
 
         /// <summary>通过寻路组件查询格子坐标路径。</summary>
@@ -123,6 +208,7 @@ namespace ET
             {
                 waypoints.Add(self.CellToWorld(new LVector2Int(path[i].x, path[i].y)));
             }
+
             return true;
         }
 
@@ -133,8 +219,7 @@ namespace ET
             int originX = config != null ? config.OriginX : 0;
             int originZ = config != null ? config.OriginZ : 0;
 
-            return new LVector2Int(
-                LMath.FloorToInt((worldPosition.x - new LFloat(originX)) / new LFloat(cellSize)),
+            return new LVector2Int(LMath.FloorToInt((worldPosition.x - new LFloat(originX)) / new LFloat(cellSize)),
                 LMath.FloorToInt((worldPosition.z - new LFloat(originZ)) / new LFloat(cellSize)));
         }
 
@@ -146,8 +231,7 @@ namespace ET
             int originZ = config != null ? config.OriginZ : 0;
             LFloat halfCell = LFloat.half * new LFloat(cellSize);
 
-            return new LVector3(
-                new LFloat(originX) + new LFloat(cell.x) * new LFloat(cellSize) + halfCell,
+            return new LVector3(new LFloat(originX) + new LFloat(cell.x) * new LFloat(cellSize) + halfCell,
                 y,
                 new LFloat(originZ) + new LFloat(cell.y) * new LFloat(cellSize) + halfCell);
         }
@@ -156,7 +240,7 @@ namespace ET
         {
             AStarPathComponent pathFinding = self.pathFinding;
             return pathFinding != null && pathFinding.IsInside(cell) &&
-                   pathFinding.TryGetNode(cell, out AStarNode node) && node.type == E_Node_Type.Walk;
+                    pathFinding.TryGetNode(cell, out AStarNode node) && node.type == E_Node_Type.Walk;
         }
 
         public static bool IsInside(this LSMapComponent self, LVector2Int cell)

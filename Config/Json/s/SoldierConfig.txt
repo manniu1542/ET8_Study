@@ -1,0 +1,4 @@
+{"dict": [
+[50, {"_t":"SoldierConfig","_id":50,"Name":"近战","Res":"MeleeMilitaryUnit","MoveSpeed":2,"HP":100,"AttackValue":3,"AttackInterval":2,"CreateValue":20,"PlayerInitPos":[30,30,-30,-30]}],
+[51, {"_t":"SoldierConfig","_id":51,"Name":"远程","Res":"MeleeProjectile","MoveSpeed":1,"HP":50,"AttackValue":0,"AttackInterval":3,"CreateValue":40,"PlayerInitPos":[]}],
+]}

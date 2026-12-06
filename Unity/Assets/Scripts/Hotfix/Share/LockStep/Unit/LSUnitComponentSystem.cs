@@ -16,7 +16,10 @@ namespace ET
         private static void Destroy(this LSUnitComponent self)
         {
         }
-
+        public static LSUnit AddUnit(this LSUnitComponent self, long unitId)
+        {
+            return self.GetChild<LSUnit>(unitId);
+        }
         public static LSUnit GetUnit(this LSUnitComponent self, long unitId)
         {
             return self.GetChild<LSUnit>(unitId);

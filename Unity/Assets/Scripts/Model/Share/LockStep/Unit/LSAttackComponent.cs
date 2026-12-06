@@ -3,7 +3,8 @@ using MemoryPack;
 
 namespace ET
 {
-    /// <summary>攻击组件：挂在 LSArmyUnit / 可攻击建筑上。</summary>
+    /// <summary>攻击组件：挂在可攻击的 LSUnit 上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSAttackComponent : LSEntity, IAwake, ISerializeToEntity
     {

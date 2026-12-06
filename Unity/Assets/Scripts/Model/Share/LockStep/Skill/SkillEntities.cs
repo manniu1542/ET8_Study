@@ -53,7 +53,7 @@ namespace ET
         public LSEntity TargetUnit { get; set; }
         ///<summary>位置组件</summary>
         [MemoryPackIgnore]
-        public TransformComponent Transform { get; set; }
+        public LSTransformComponent LsTransform { get; set; }
         ///<summary>初始位置距离</summary>
         public LFloat sourceDistance;
         ///<summary>已用时间</summary>

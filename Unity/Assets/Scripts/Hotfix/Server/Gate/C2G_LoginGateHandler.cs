@@ -71,7 +71,7 @@ namespace ET.Server
             G2C_Reconnect g2CReconnect = G2C_Reconnect.Create();
             g2CReconnect.StartTime = room2GateReconnect.StartTime;
             g2CReconnect.Frame = room2GateReconnect.Frame;
-            g2CReconnect.UnitInfos.AddRange(room2GateReconnect.UnitInfos);
+            g2CReconnect.UnitInfos.AddRange(room2GateReconnect.PlayerInfos);
             session.Send(g2CReconnect);
 
             session.AddComponent<SessionPlayerComponent>().Player = player;

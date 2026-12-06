@@ -1,3 +1,4 @@
+using Lockstep.Collision;
 using UnityEngine;
 
 namespace ET.Client
@@ -10,6 +11,7 @@ namespace ET.Client
         [EntitySystem]
         private static void Awake(this LSSelectableComponent self, int type)
         {
+          
             self.Type = (LSSelectableComponent.SelectType)type;
         }
 

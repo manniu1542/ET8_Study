@@ -3,6 +3,7 @@ using MemoryPack;
 namespace ET
 {
     /// <summary>生产组件：挂在 Spawner 建筑上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSProductionComponent : LSEntity, IAwake, ISerializeToEntity
     {

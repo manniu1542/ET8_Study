@@ -10,7 +10,7 @@ namespace ET
     /// </summary>
     [ComponentOf(typeof(LSWorld))]
     [MemoryPackable]
-    public partial class LSMapComponent : LSEntity, IAwake<string>, ISerializeToEntity, IDestroy,ILSUpdate,ILSRollback
+    public partial class LSMapComponent : LSEntity, IAwake<string>, ISerializeToEntity, IDestroy,ILSRollback
     {
         //静态的障碍物
         [MemoryPackIgnore]

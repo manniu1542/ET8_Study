@@ -3,8 +3,8 @@ using MemoryPack;
 
 namespace ET
 {
-    /// <summary>子弹组件：挂在 LSProjectile 上。</summary>
-    [ComponentOf()]
+    /// <summary>子弹组件：挂在 ConfigId 为子弹的 LSUnit 上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSProjectileComponent : LSEntity, IAwake, ISerializeToEntity
     {

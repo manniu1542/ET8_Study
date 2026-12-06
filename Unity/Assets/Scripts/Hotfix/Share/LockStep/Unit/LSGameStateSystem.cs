@@ -27,8 +27,8 @@ namespace ET
             bool enemyBaseAlive = false;
             foreach (long id in unitComponent.Children.Keys)
             {
-                LSBuilding building = unitComponent.GetChild<LSBuilding>(id);
-                if (building == null || building.GetComponent<LSBaseComponent>() == null)
+                LSUnit building = unitComponent.GetChild<LSUnit>(id);
+                if (building == null || building.ConfigId != LSUnitConfigId.Base)
                 {
                     continue;
                 }

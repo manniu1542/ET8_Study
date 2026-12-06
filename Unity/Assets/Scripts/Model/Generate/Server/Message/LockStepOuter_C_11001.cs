@@ -137,8 +137,11 @@ namespace ET
         [MemoryPackOrder(0)]
         public long PlayerId { get; set; }
 
-        [MemoryPackOrder(0)]
+        [MemoryPackOrder(1)]
         public int ResourcesCount { get; set; }
+
+        [MemoryPackOrder(2)]
+        public bool IsAlive { get; set; }
 
         /// <summary>
         /// Lockstep.Math.LVector3 Position = 2;
@@ -155,6 +158,7 @@ namespace ET
 
             this.PlayerId = default;
             this.ResourcesCount = default;
+            this.IsAlive = default;
 
             ObjectPool.Instance.Recycle(this);
         }

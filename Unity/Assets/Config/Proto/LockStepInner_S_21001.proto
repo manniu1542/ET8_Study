@@ -48,7 +48,7 @@ message Room2G_Reconnect // IResponse
 	string Message = 3;
 
 	int64 StartTime = 4;
-	repeated LockStepUnitInfo UnitInfos = 5;
+	repeated LockStepPlayerInfo PlayerInfos = 5;
 	int32 Frame = 6;
 }
 

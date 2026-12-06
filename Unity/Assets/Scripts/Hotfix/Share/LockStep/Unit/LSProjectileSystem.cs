@@ -33,33 +33,37 @@ namespace ET
                     continue;
                 }
                 LSProjectileComponent comp = projectile.GetComponent<LSProjectileComponent>();
-                TransformComponent transform = projectile.GetComponent<TransformComponent>();
-                if (comp == null || transform == null)
+                LSTransformComponent lsTransform = projectile.GetComponent<LSTransformComponent>();
+                if (comp == null || lsTransform == null)
                 {
                     continue;
                 }
 
-                transform.Position += comp.Velocity;
+                lsTransform.Position += comp.Velocity;
                 --comp.LifeFrame;
 
                 bool hit = false;
                 LSUnit target = unitComponent.GetUnit(comp.TargetUnitId);
-                TransformComponent targetTransform = target?.GetComponent<TransformComponent>();
-                if (targetTransform != null)
+                LSTransformComponent targetLsTransform = target?.GetComponent<LSTransformComponent>();
+                if (targetLsTransform != null)
                 {
-                    LFloat distance = (targetTransform.Position - transform.Position).magnitude;
+                    LFloat distance = (targetLsTransform.Position - lsTransform.Position).magnitude;
                     if (distance <= new LFloat(1))
                     {
                         LSHealthComponent health = target.GetComponent<LSHealthComponent>();
-                        LSHealthSystem.Damage(health, comp.Damage);
+                    
+                        // health.Damage(health, comp.Damage);
                         hit = true;
                     }
                 }
 
                 if (hit || comp.LifeFrame <= 0)
                 {
-                    projectile.UnregisterCollision();
-                    projectile.Dispose();
+                    EventSystem.Instance.Publish(self.LSWorld(),new UnitEvent_AddDestroy()
+                    {
+                        unitId =  self.Parent.Id
+                    });
+                
                 }
             }
         }

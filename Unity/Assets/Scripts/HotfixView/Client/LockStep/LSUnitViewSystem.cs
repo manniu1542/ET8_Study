@@ -24,14 +24,14 @@ namespace ET.Client
             {
                 return;
             }
-            TransformComponent transform = unit.GetComponent<TransformComponent>();
-            if (transform == null)
+            LSTransformComponent lsTransform = unit.GetComponent<LSTransformComponent>();
+            if (lsTransform == null)
             {
                 return;
             }
 
-            self.Transform.position = transform.Position.ToVector3();
-            self.Transform.rotation = transform.Rotation.ToQuaternion();
+            self.Transform.position = lsTransform.Position.ToVector3();
+            self.Transform.rotation = lsTransform.Rotation.ToQuaternion();
             self.Position = self.Transform.position;
             self.Rotation = self.Transform.rotation;
             self.t = 0;
@@ -46,13 +46,13 @@ namespace ET.Client
             {
                 return;
             }
-            TransformComponent transform = unit.GetComponent<TransformComponent>();
-            if (transform == null)
+            LSTransformComponent lsTransform = unit.GetComponent<LSTransformComponent>();
+            if (lsTransform == null)
             {
                 return;
             }
 
-            UnityEngine.Vector3 unitPos = transform.Position.ToVector3();
+            UnityEngine.Vector3 unitPos = lsTransform.Position.ToVector3();
             const float speed = 6f;
 
             if (unitPos != self.Position)
@@ -61,7 +61,7 @@ namespace ET.Client
                 self.totalTime = distance / speed;
                 self.t = 0;
                 self.Position = unitPos;
-                self.Rotation = transform.Rotation.ToQuaternion();
+                self.Rotation = lsTransform.Rotation.ToQuaternion();
             }
 
             self.t += UnityEngine.Time.deltaTime;

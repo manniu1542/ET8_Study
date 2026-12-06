@@ -31,7 +31,8 @@ message C2Room_ChangeSceneFinish // IRoomMessage
 message LockStepPlayerInfo
 {
 	int64 PlayerId = 1;
-	int32 ResourcesCount = 1;
+	int32 ResourcesCount = 2;
+	bool IsAlive = 3;
 	// Lockstep.Math.LVector3 Position = 2;
 	// Lockstep.Math.LQuaternion Rotation = 3;
 }

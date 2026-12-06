@@ -17,7 +17,6 @@ namespace ET
     /// <summary>
     /////技能输入接受，1.Flags 方便打印枚举值。可以让枚举有位与运算。   2.最多有31个按键输入，如果不够的话。可以改成long接受 之多就63个按键输入了
     /// </summary>
-    [Flags]
     public enum LSCommandType : int
     {
         None = 0,
@@ -33,6 +32,9 @@ namespace ET
 
         // 建筑
         UpgradeBuilding = 6, // 升级建筑
+
+        // 创建单位：TaskID 传 LSUnitConfigId，MoveGridXZ 传生成格坐标
+        CreateUnit = 7,
     }
 
     /// <summary>
@@ -135,32 +137,38 @@ namespace ET
         public LSCommandType CommandType;
 
         [MemoryPackOrder(1)]
-        public int TargetEntityId;
+        public int TargetUnitId;
 
         [MemoryPackOrder(2)]
-        public int TaskID;
+        public int ConfigID;
 
         [MemoryPackOrder(3)]
-        public LVector2 MoveGridXZ;
+        public LVector2 V2Position;
 
         [MemoryPackOrder(4)]
         public int[] UnitIds;
 
+        // 父级单位 id（CreateUnit 使用；旧数据未设置时兼容 TargetUnitId）
+        [MemoryPackOrder(5)]
+        public int ParentUnitId;
+      
         public void Reset()
         {
             this.CommandType = LSCommandType.None;
-            this.TargetEntityId = 0;
-            this.TaskID = 0;
-            this.MoveGridXZ = LVector2.zero;
+            this.TargetUnitId = 0;
+            this.ConfigID = 0;
+            this.V2Position = LVector2.zero;
             this.UnitIds = null;
+            this.ParentUnitId = 0;
         }
 
         public bool Equals(OneInput other)
         {
             if (this.CommandType != other.CommandType) return false;
-            if (this.TargetEntityId != other.TargetEntityId) return false;
-            if (this.TaskID != other.TaskID) return false;
-            if (this.MoveGridXZ != other.MoveGridXZ) return false;
+            if (this.TargetUnitId != other.TargetUnitId) return false;
+            if (this.ConfigID != other.ConfigID) return false;
+            if (this.V2Position != other.V2Position) return false;
+            if (this.ParentUnitId != other.ParentUnitId) return false;
 
             if (this.UnitIds == null || other.UnitIds == null)
                 return this.UnitIds == other.UnitIds;
@@ -179,9 +187,10 @@ namespace ET
         {
             var hash = new HashCode();
             hash.Add((int)this.CommandType);
-            hash.Add(this.TargetEntityId);
-            hash.Add(this.TaskID);
-            hash.Add(this.MoveGridXZ);
+            hash.Add(this.TargetUnitId);
+            hash.Add(this.ConfigID);
+            hash.Add(this.V2Position);
+            hash.Add(this.ParentUnitId);
             if (this.UnitIds != null)
             {
                 foreach (var id in this.UnitIds)
@@ -196,8 +205,9 @@ namespace ET
 
         public override string ToString()
         {
-            return $"Type:{this.CommandType} Target:{this.TargetEntityId} " +
-                    $"TaskID:{this.TaskID} Grid:({this.MoveGridXZ.x},{this.MoveGridXZ.y}) " +
+            return $"Type:{this.CommandType} Target:{this.TargetUnitId} " +
+                    $"Parent:{this.ParentUnitId} " +
+                    $"TaskID:{this.ConfigID} Grid:({this.V2Position.x},{this.V2Position.y}) " +
                     $"Units:[{string.Join(",", this.UnitIds ?? Array.Empty<int>())}]";
         }
     }

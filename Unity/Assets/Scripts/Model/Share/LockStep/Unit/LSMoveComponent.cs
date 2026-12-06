@@ -3,8 +3,8 @@ using MemoryPack;
 
 namespace ET
 {
-    /// <summary>移动组件：挂在 LSArmyUnit 上。</summary>
-     [ComponentOf()]
+    /// <summary>移动组件：挂在可移动的 LSUnit 上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSMoveComponent : LSEntity, IAwake, ISerializeToEntity
     {

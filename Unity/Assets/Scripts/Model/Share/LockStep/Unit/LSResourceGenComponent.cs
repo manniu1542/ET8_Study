@@ -3,6 +3,7 @@ using MemoryPack;
 namespace ET
 {
     /// <summary>资源产出组件：挂在 ResourceGenerator 建筑上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSResourceGenComponent : LSEntity, IAwake, ISerializeToEntity
     {

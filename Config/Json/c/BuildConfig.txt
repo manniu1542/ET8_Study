@@ -1,0 +1,6 @@
+{"dict": [
+[1, {"_t":"BuildConfig","_id":1,"Res":"Build","scaleX":1,"scaleZ":1,"HP":100,"CreateValue":0,"SpawnerUnit":0,"SpawnerInterval":0,"ResCreaterCount":0,"ResInterval":0}],
+[2, {"_t":"BuildConfig","_id":2,"Res":"MeleeUnitSpawner","scaleX":2,"scaleZ":1,"HP":50,"CreateValue":40,"SpawnerUnit":50,"SpawnerInterval":6,"ResCreaterCount":0,"ResInterval":0}],
+[3, {"_t":"BuildConfig","_id":3,"Res":"RangedUnitSpawner","scaleX":2,"scaleZ":1,"HP":50,"CreateValue":40,"SpawnerUnit":51,"SpawnerInterval":8,"ResCreaterCount":0,"ResInterval":0}],
+[4, {"_t":"BuildConfig","_id":4,"Res":"ResourceGenerator","scaleX":2,"scaleZ":2,"HP":30,"CreateValue":50,"SpawnerUnit":0,"SpawnerInterval":0,"ResCreaterCount":5,"ResInterval":4}],
+]}

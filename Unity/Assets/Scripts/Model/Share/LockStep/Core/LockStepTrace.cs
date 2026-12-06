@@ -49,6 +49,7 @@ namespace ET
     {
         public int Cmd;
         public int Target;
+        public int Parent;
         public int Task;
         public float GridX;
         public float GridZ;
@@ -309,10 +310,11 @@ namespace ET
                         item.Cmds.Add(new LockStepCmdSnapshot
                         {
                             Cmd = (int)one.CommandType,
-                            Target = one.TargetEntityId,
-                            Task = one.TaskID,
-                            GridX = one.MoveGridXZ.x.ToFloat(),
-                            GridZ = one.MoveGridXZ.y.ToFloat(),
+                            Target = one.TargetUnitId,
+                            Parent = one.ParentUnitId,
+                            Task = one.ConfigID,
+                            GridX = one.V2Position.x.ToFloat(),
+                            GridZ = one.V2Position.y.ToFloat(),
                             Units = one.UnitIds,
                         });
                     }

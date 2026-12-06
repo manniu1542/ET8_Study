@@ -11,7 +11,8 @@ namespace ET
         ResourceGenerator = 3,
     }
 
-    /// <summary>建筑数据组件：挂在 LSBuilding 上。</summary>
+    /// <summary>建筑数据组件：挂在 ConfigId 为建筑的 LSUnit 上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSBuildingComponent : LSEntity, IAwake, ISerializeToEntity
     {

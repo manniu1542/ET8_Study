@@ -24,32 +24,32 @@ namespace ET
 
             foreach (long id in unitComponent.Children.Keys)
             {
-                LSArmyUnit unit = unitComponent.GetChild<LSArmyUnit>(id);
+                LSUnit unit = unitComponent.GetChild<LSUnit>(id);
                 if (unit == null)
                 {
                     continue;
                 }
                 LSMoveComponent move = unit.GetComponent<LSMoveComponent>();
-                TransformComponent transform = unit.GetComponent<TransformComponent>();
-                if (move == null || transform == null || !move.HasTarget)
+                LSTransformComponent lsTransform = unit.GetComponent<LSTransformComponent>();
+                if (move == null || lsTransform == null || !move.HasTarget)
                 {
                     continue;
                 }
 
-                LVector3 delta = move.TargetPosition - transform.Position;
+                LVector3 delta = move.TargetPosition - lsTransform.Position;
                 delta.y = LFloat.zero;
                 LFloat distance = delta.magnitude;
                 LFloat step = move.MoveSpeed;
 
                 if (distance <= step)
                 {
-                    transform.Position = move.TargetPosition;
+                    lsTransform.Position = move.TargetPosition;
                     move.HasTarget = false;
                     move.IsMoving = false;
                 }
                 else
                 {
-                    transform.Position += delta.normalized * step;
+                    lsTransform.Position += delta.normalized * step;
                     move.IsMoving = true;
                 }
             }

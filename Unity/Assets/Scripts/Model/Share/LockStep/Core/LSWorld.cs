@@ -98,7 +98,7 @@ namespace ET
         {
             this.updater.Add(entity);
         }
-
+      
         public new K AddComponent<K>(bool isFromPool = false) where K : LSEntity, IAwake, new()
         {
             return this.AddComponentWithId<K>(this.GetId(), isFromPool);

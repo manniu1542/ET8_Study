@@ -2,8 +2,8 @@ using MemoryPack;
 
 namespace ET
 {
-    /// <summary>目标组件：挂在 LSArmyUnit / 可攻击建筑上，存目标实体 Id。</summary>
-    [ComponentOf()]
+    /// <summary>目标组件：挂在可攻击的 LSUnit 上，存目标实体 Id。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSTargetComponent : LSEntity, IAwake, ISerializeToEntity
     {

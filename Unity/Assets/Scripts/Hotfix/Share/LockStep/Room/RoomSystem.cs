@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Lockstep.Math;
 
 namespace ET
 {
     [FriendOf(typeof(Room))]
+    [FriendOfAttribute(typeof(ET.LSMapComponent))]
     public static partial class RoomSystem
     {
         public static Room Room(this Entity entity)
@@ -31,30 +33,52 @@ namespace ET
             lsWorld.Frame = frame + 1;
             //同步世界添加同步Unit的组件
             lsWorld.AddComponent<LSPlayerComponent>();
+
+            //玩家网络信息，开始初始化玩家
+            unitInfos.Sort((a, b) => (int)(a.PlayerId - b.PlayerId));
+            for (int i = 0; i < unitInfos.Count; ++i)
+            {
+                LockStepPlayerInfo unitInfo = unitInfos[i];
+                LSPlayerFactory.Init(lsWorld, unitInfo, i);
+                self.PlayerIds.Add(unitInfo.PlayerId);
+            }
+
             // 创建loading界面
-            lsWorld.AddComponent<LSMapComponent,string>(self.Name);
+            var mapCpt = lsWorld.AddComponent<LSMapComponent, string>(self.Name);
 
             // 同步前的准备工作：帧同步组件挂载（挂在 LSWorld，参与帧快照与回滚）
             lsWorld.AddComponent<BuffComponent>();
             lsWorld.AddComponent<SkillComponent>();
             lsWorld.AddComponentWithId<FrameTimerComponent>(LSUpdaterOrlderConst.FrameTimerComponent);
-            lsWorld.AddComponentWithId<WorldCollisionComponent>(LSUpdaterOrlderConst.WorldCollisionComponent);
+            lsWorld.AddComponentWithId<LSWorldCollisionComponent>(LSUpdaterOrlderConst.WorldCollisionComponent);
 
-            // RTS 战场实体容器 + 世界级驱动系统（按固定 Id 保证帧更新顺序）
+            // RTS 战场实体容器 + 创建/销毁组件 + 世界级驱动系统（按固定 Id 保证帧更新顺序）
             lsWorld.AddComponent<LSUnitComponent>();
+            var lsUnitCreate = lsWorld.AddComponentWithId<LSUnitCreatorComponent>(LSUpdaterOrlderConst.LSUnitCreatorComponent);
             lsWorld.AddComponentWithId<LSProductionSystemComponent>(LSUpdaterOrlderConst.LSProductionSystemComponent);
             lsWorld.AddComponentWithId<LSResourceSystemComponent>(LSUpdaterOrlderConst.LSResourceSystemComponent);
             lsWorld.AddComponentWithId<LSMoveSystemComponent>(LSUpdaterOrlderConst.LSMoveSystemComponent);
             lsWorld.AddComponentWithId<LSCombatSystemComponent>(LSUpdaterOrlderConst.LSCombatSystemComponent);
             lsWorld.AddComponentWithId<LSProjectileSystemComponent>(LSUpdaterOrlderConst.LSProjectileSystemComponent);
             lsWorld.AddComponentWithId<LSGameStateSystemComponent>(LSUpdaterOrlderConst.LSGameStateSystemComponent);
+            lsWorld.AddComponentWithId<LSUnitDestroyComponent>(LSUpdaterOrlderConst.LSUnitDestroyComponent);
 
-            //玩家网络信息，开始初始化玩家
+            //初始化玩家所有角色
             for (int i = 0; i < unitInfos.Count; ++i)
             {
                 LockStepPlayerInfo unitInfo = unitInfos[i];
-                LSPlayerFactory.Init(lsWorld, unitInfo);
-                self.PlayerIds.Add(unitInfo.PlayerId);
+                lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
+                {
+                    ConfigId = 1,
+                    PlayerId = unitInfo.PlayerId,
+                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[0], 1L, mapCpt.mapConfig.PlayerInitPos[1]),
+                },true);
+                lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
+                {
+                    ConfigId = 1,
+                    PlayerId = unitInfo.PlayerId,
+                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[0], 1L, mapCpt.mapConfig.PlayerInitPos[1]),
+                },true);
             }
         }
 
@@ -87,8 +111,7 @@ namespace ET
 
             if (LockStepTrace.Enabled)
             {
-                LockStepTrace.Log(
-                    LockStepTrace.EvFrameEnd,
+                LockStepTrace.Log(LockStepTrace.EvFrameEnd,
                     frame,
                     hash: self.IsReplay ? 0 : self.FrameBuffer.GetHash(frame),
                     authorityFrame: self.AuthorityFrame,

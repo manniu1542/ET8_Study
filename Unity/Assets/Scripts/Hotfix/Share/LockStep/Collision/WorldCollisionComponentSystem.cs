@@ -2,31 +2,31 @@ using Lockstep.Collision;
 
 namespace ET
 {
-    [FriendOf(typeof(WorldCollisionComponent))]
-    [FriendOf(typeof(CollisionComponent))]
-    [EntitySystemOf(typeof(WorldCollisionComponent))]
-    [LSEntitySystemOf(typeof(WorldCollisionComponent))]
+    [FriendOf(typeof(LSWorldCollisionComponent))]
+    [FriendOf(typeof(LSCollisionComponent))]
+    [EntitySystemOf(typeof(LSWorldCollisionComponent))]
+    [LSEntitySystemOf(typeof(LSWorldCollisionComponent))]
     public static partial class WorldCollisionComponentSystem
     {
         [EntitySystem]
-        private static void Awake(this WorldCollisionComponent self)
+        private static void Awake(this LSWorldCollisionComponent self)
         {
         }
 
         [EntitySystem]
-        private static void Destroy(this WorldCollisionComponent self)
+        private static void Destroy(this LSWorldCollisionComponent self)
         {
             self.Units.Clear();
             self.GoodsList.Clear();
         }
         [LSEntitySystem]
-        private static void LSUpdate(this WorldCollisionComponent self)
+        private static void LSUpdate(this LSWorldCollisionComponent self)
         {
             self.UpdateCollision();
         }
         ///<summary>更新帧碰撞</summary>
         [EnableAccessEntiyChild]
-        public static void UpdateCollision(this WorldCollisionComponent self)
+        public static void UpdateCollision(this LSWorldCollisionComponent self)
         {
             if (self == null)
             {
@@ -34,61 +34,40 @@ namespace ET
             }
             for (int i = 0; i < self.Units.Count; i++)
             {
-                CollisionComponent unitCollision = self.Units[i].GetComponent<CollisionComponent>();
-                if (unitCollision == null)
+                LSCollisionComponent unitLsCollision = self.Units[i].GetComponent<LSCollisionComponent>();
+                if (unitLsCollision == null)
                 {
                     continue;
                 }
-                if (unitCollision.IsEnabled)
+                if (unitLsCollision.IsEnabled)
                 {
-                    unitCollision.SetTransform();
-                    self.TriggerTesting(unitCollision);
-                    unitCollision.SetTrigger();
+                    unitLsCollision.SetTransform();
+                    self.TriggerTesting(unitLsCollision);
+                    unitLsCollision.SetTrigger();
                 }
             }
         }
 
         ///<summary>触发检测（全量）</summary>
-        public static void TriggerTesting(this WorldCollisionComponent self, CollisionComponent unitCollision)
+        public static void TriggerTesting(this LSWorldCollisionComponent self, LSCollisionComponent unitLsCollision)
         {
             for (int i = 0; i < self.GoodsList.Count; i++)
             {
-                CollisionComponent goods = self.GoodsList[i];
+                LSCollisionComponent goods = self.GoodsList[i];
                 if (!goods.IsEnabled)
                 {
                     continue;
                 }
-                if (Utils.TestSphereSphere(unitCollision.BoundSphere, goods.BoundSphere))
+                if (Utils.TestSphereSphere(unitLsCollision.BoundSphere, goods.BoundSphere))
                 {
-                    if (BaseShape.TestShapeWithShape(unitCollision.Collider, goods.Collider))
+                    if (BaseShape.TestShapeWithShape(unitLsCollision.Collider, goods.Collider))
                     {
-                        unitCollision.AddTrigger(goods);
+                        unitLsCollision.AddTrigger(goods);
                     }
                 }
             }
         }
 
-        ///<summary>触发检测（带 z 轴距离范围过滤）</summary>
-        public static void TriggerTesting(this WorldCollisionComponent self, CollisionComponent unitCollision, DistanceInfo info)
-        {
-            for (int i = 0; i < self.GoodsList.Count; i++)
-            {
-                CollisionComponent goods = self.GoodsList[i];
-                if (!goods.IsEnabled)
-                {
-                    continue;
-                }
-                if (goods.Transform.Position.z <= info.Max && goods.Transform.Position.z >= info.Min)
-                {
-                    if (Utils.TestSphereSphere(unitCollision.BoundSphere, goods.BoundSphere))
-                    {
-                        if (BaseShape.TestShapeWithShape(unitCollision.Collider, goods.Collider))
-                        {
-                            unitCollision.AddTrigger(goods);
-                        }
-                    }
-                }
-            }
-        }
+     
     }
 }

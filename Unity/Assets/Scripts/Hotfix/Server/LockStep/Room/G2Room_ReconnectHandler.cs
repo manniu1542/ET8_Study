@@ -14,14 +14,17 @@ namespace ET.Server
             Room room = root.GetComponent<Room>();
             response.StartTime = room.StartTime;
             LSPlayerComponent lsPlayerComponent = room.LSWorld.GetComponent<LSPlayerComponent>();
-            foreach (long playerId in room.PlayerIds)
+            for (int i = 0; i < room.PlayerIds.Count; i++)
             {
-                LSPlayer lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(playerId);
+                LSPlayer lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(room.PlayerIds[i]);
                 LockStepPlayerInfo lockStepUnitInfo = LockStepPlayerInfo.Create();
-                lockStepUnitInfo.PlayerId = playerId;
+              
+                lockStepUnitInfo.PlayerId = room.PlayerIds[i];
                 lockStepUnitInfo.ResourcesCount = lsPlayer.ResourcesCount;
-                response.UnitInfos.Add(lockStepUnitInfo);    
+                lockStepUnitInfo.IsAlive = lsPlayer.IsAlive;
+                response.PlayerInfos.Add(lockStepUnitInfo);  
             }
+        
 
             response.Frame = room.AuthorityFrame;
             await ETTask.CompletedTask;

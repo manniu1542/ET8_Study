@@ -10,7 +10,8 @@ namespace ET
         Ranged = 2,
     }
 
-    /// <summary>士兵数据组件：挂在 LSArmyUnit 上。</summary>
+    /// <summary>士兵数据组件：挂在 ConfigId 为士兵的 LSUnit 上。</summary>
+    [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
     public partial class LSArmyUnitComponent : LSEntity, IAwake, ISerializeToEntity
     {

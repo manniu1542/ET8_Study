@@ -1,5 +1,9 @@
 {"dict": [
-[1001, {"_t":"UnitConfig","_id":1001,"Type":1,"Name":"米克尔","Position":1,"Weight":68}],
-[1002, {"_t":"UnitConfig","_id":1002,"Type":1,"Name":"米克尔2","Position":2,"Weight":78}],
-[1003, {"_t":"UnitConfig","_id":1003,"Type":1,"Name":"米克尔3","Position":1,"Weight":68}],
+[1, {"_t":"UnitConfig","_id":1,"Name":"主基地建筑","Type":0,"Res":"Build","arrScr":["Transform","Health","Collider"]}],
+[2, {"_t":"UnitConfig","_id":2,"Name":"近战士兵建筑","Type":0,"Res":"MeleeUnitSpawner","arrScr":["Transform","Health","Collider","SpawnerUnit"]}],
+[3, {"_t":"UnitConfig","_id":3,"Name":"远程士兵建筑","Type":0,"Res":"RangedUnitSpawner","arrScr":["Transform","Health","Collider","SpawnerUnit"]}],
+[4, {"_t":"UnitConfig","_id":4,"Name":"资源刷新建筑","Type":0,"Res":"ResourceGenerator","arrScr":["Transform","Health","Collider","ResGenerator"]}],
+[50, {"_t":"UnitConfig","_id":50,"Name":"近战","Type":1,"Res":"MeleeMilitaryUnit","arrScr":["Transform","Health","Collider","Move"]}],
+[51, {"_t":"UnitConfig","_id":51,"Name":"远程","Type":1,"Res":"MeleeProjectile","arrScr":["Transform","Health","Collider","Move","Projectile"]}],
+[100, {"_t":"UnitConfig","_id":100,"Name":"子弹","Type":2,"Res":"Projectile","arrScr":["Transform","Collider"]}],
 ]}
