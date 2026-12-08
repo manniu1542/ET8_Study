@@ -16,13 +16,16 @@ namespace ET.Client
             self.loginBtn.GetComponent<Button>().onClick.AddListener(() => { self.OnLogin(); });
             self.account = rc.Get<GameObject>("Account");
             self.password = rc.Get<GameObject>("Password");
+            
+            int value = Random.Range(1, 999);
+            self.account.GetComponent<InputField>().text = value.ToString();
+            self.password.GetComponent<InputField>().text = value.ToString();
         }
-
 
         public static void OnLogin(this UILSLoginComponent self)
         {
-            LoginHelper.Login(
-                self.Root(),
+          
+            LoginHelper.Login(self.Root(),
                 self.account.GetComponent<InputField>().text,
                 self.password.GetComponent<InputField>().text).Coroutine();
         }

@@ -65,7 +65,7 @@ namespace ET
         public static void PublishResChanged(this LSPlayer self)
         {
            
-            Room room =  self.LSWorld().Parent.Room();
+            Room room = self.LSWorld().Parent.IScene as Room;
             if (room == null)
             {
                 return;

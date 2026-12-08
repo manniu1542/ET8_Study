@@ -19,6 +19,7 @@ namespace ET.Server
             //最多的匹配人数限制
             if (self.waitMatchPlayers.Count < LSConstValue.MatchCount)
             {
+                Log.Error("等待匹配人数！！"+self.waitMatchPlayers.Count);
                 return;
             }
             

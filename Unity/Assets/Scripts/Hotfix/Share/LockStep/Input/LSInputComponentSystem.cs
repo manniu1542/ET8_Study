@@ -5,6 +5,16 @@ namespace ET
     [FriendOfAttribute(typeof(ET.LSInputComponent))]
     public static partial class LSInputComponentSystem
     {
+        [EntitySystem]
+        private static void Awake(this ET.LSInputComponent self)
+        {
+
+        }
+        [EntitySystem]
+        private static void Destroy(this ET.LSInputComponent self)
+        {
+
+        }
         [LSEntitySystem]
         private static void LSUpdate(this LSInputComponent self)
         {
@@ -143,5 +153,6 @@ namespace ET
             //     Log.Info("Jump");
             // }
         }
+     
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Text;
 
 namespace ET.Client
 {
@@ -15,13 +16,24 @@ namespace ET.Client
 
             FrameBuffer frameBuffer = room.FrameBuffer;
             ++room.AuthorityFrame;
-            Log.Debug($"权威帧的下发: {room.AuthorityFrame} ，{input}");
+
+            if (JudgeInputHasInput(input))
+            {
+                StringBuilder str = new StringBuilder($"权威帧:{room.AuthorityFrame}的下发的输入");
+                foreach (var one in input.Inputs)
+                {
+                    str.AppendLine($"id:{one.Key},输入：{one.Value}\n");
+                }
+                LSLog.Debug(room.LSWorld,str.ToString());
+            }
+
             // 服务端返回的消息比预测的还早，直接采纳服务端这一帧的输入消息 无需对比这个已经是既定的事实了。 后需 需要调整客户端的刷新率 ，
             if (room.AuthorityFrame > room.PredictionFrame)
             {
                 OneFrameInputs authorityFrame = frameBuffer.FrameInputs(room.AuthorityFrame);
                 input.CopyTo(authorityFrame);
-                Log.Debug($"直接采用服务器的帧，权威帧：{room.AuthorityFrame},客户端预测的帧：{room.PredictionFrame}");
+                // room.FixedTimeCounter.ChangeInterval(LSConstValue.MinUpdateInterval,);
+                LSLog.Debug(room.LSWorld,$"服务器权威帧消息—领先客户端逻辑帧了！ 权威帧：{room.AuthorityFrame},客户端逻辑帧：{room.PredictionFrame}");
             }
             else
             {
@@ -50,13 +62,13 @@ namespace ET.Client
                             rollbackTo: room.AuthorityFrame);
                     }
 
-                    Log.Debug($"frame diff: {predictionInput} {input}");
+                    LSLog.Debug(room.LSWorld,$"服务器权威帧消息—客户端预测失败了！\n 预测输入{predictionInput}\n 权威输入{input}");
                     //使用权威帧的输入覆盖之前预测的输入
                     input.CopyTo(predictionInput);
                     // 回滚到frameBuffer.AuthorityFrame
-                    Log.Debug($"roll back start {room.AuthorityFrame}");
+                    // LSLog.Debug(room.LSWorld,$"roll back start {room.AuthorityFrame}");
                     LSClientHelper.Rollback(room, room.AuthorityFrame);
-                    Log.Debug($"roll back finish {room.PredictionFrame}");
+                    // LSLog.Debug(room.LSWorld,$"roll back finish {room.PredictionFrame}");
                 }
                 else // 对比成功
                 {
@@ -66,6 +78,17 @@ namespace ET.Client
             }
 
             await ETTask.CompletedTask;
+        }
+
+        public bool JudgeInputHasInput(OneFrameInputs input)
+        {
+            foreach (var one in input.Inputs)
+            {
+                if (one.Value.listInput != null && one.Value.listInput.Length > 0)
+                    return true;
+            }
+
+            return false;
         }
     }
 }

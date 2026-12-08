@@ -5,18 +5,24 @@ namespace ET
 {
     public static class LSInputCommandRegistry
     {
-        private static readonly Lazy<Dictionary<LSCommandType, ILSInputCommand>> CommandsLazy = new(BuildCommands);
+        [StaticField]
+        private static readonly Dictionary<LSCommandType, ILSInputCommand> CommandsLazy ;
+
+        static LSInputCommandRegistry()
+        {
+            CommandsLazy = BuildCommands();
+        }
 
         public static bool TryGet(LSCommandType commandType, out ILSInputCommand command)
         {
-            return CommandsLazy.Value.TryGetValue(commandType, out command);
+            return CommandsLazy.TryGetValue(commandType, out command);
         }
 
         private static Dictionary<LSCommandType, ILSInputCommand> BuildCommands()
         {
             Dictionary<LSCommandType, ILSInputCommand> commands = new();
 
-            foreach (Type type in CodeTypes.Instance.GetTypes(typeof(LSInputCommandAttribute)))
+            foreach (Type type in CodeTypes.Instance.GetTypes(typeof (LSInputCommandAttribute)))
             {
                 if (type.ContainsGenericParameters)
                 {
@@ -30,7 +36,7 @@ namespace ET
                     continue;
                 }
 
-                foreach (object attr in type.GetCustomAttributes(typeof(LSInputCommandAttribute), false))
+                foreach (object attr in type.GetCustomAttributes(typeof (LSInputCommandAttribute), false))
                 {
                     if (attr is LSInputCommandAttribute commandAttribute)
                     {

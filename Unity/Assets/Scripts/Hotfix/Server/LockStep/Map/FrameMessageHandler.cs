@@ -19,13 +19,14 @@ namespace ET.Server
 
             if (message.Frame < room.AuthorityFrame) // 小于AuthorityFrame，丢弃  过时 → 丢弃   
             {
-                Log.Warning($"FrameMessage < AuthorityFrame discard: {message},");
+                
+                LSLog.Warning(room.LSWorld,$"{message.Frame}小于权威帧{room.AuthorityFrame}丢弃了：FrameMessage < AuthorityFrame discard: {message},");
                 return;
             }
 
-            if (message.Frame > room.AuthorityFrame + 10) // 大于AuthorityFrame + 10，丢弃  超前太多 → 丢弃
+            if (message.Frame > room.AuthorityFrame + LSConstValue.DroppedAheadFrameCount) // 大于AuthorityFrame + 10，丢弃  超前太多 → 丢弃
             {
-                Log.Warning($"FrameMessage > AuthorityFrame + 10 discard: {message}");
+                LSLog.Warning(room.LSWorld,$"FrameMessage > AuthorityFrame + 10 discard: {message}");
                 return;
             }
 
@@ -33,23 +34,13 @@ namespace ET.Server
             OneFrameInputs oneFrameInputs = frameBuffer.FrameInputs(message.Frame);
             if (oneFrameInputs == null)
             {
-                Log.Error($"FrameMessageHandler get frame is null: {message.Frame}, max frame: {frameBuffer.MaxFrame}");
+                LSLog.Error(room.LSWorld,$"FrameMessageHandler get frame is null: {message.Frame}, max frame: {frameBuffer.MaxFrame}");
                 return;
             }
 
             oneFrameInputs.Inputs[message.PlayerId] = message.Input;
 
-            if (LockStepTrace.Enabled)
-            {
-                LockStepTrace.Log(
-                    LockStepTrace.EvInputReceived,
-                    message.Frame,
-                    authorityFrame: room.AuthorityFrame,
-                    detail: $"player={message.PlayerId} input={message.Input}",
-                    inputs: LockStepTrace.InputsJson(oneFrameInputs),
-                    clientId: message.PlayerId.ToString());
-            }
-
+         
        
 
             await ETTask.CompletedTask;

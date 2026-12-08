@@ -57,8 +57,9 @@ namespace ET.Client
             {
                 OneFrameInputs oneFrameInputs = frameBuffer.FrameInputs(i);
                 //TODO:重新预测： 基于不同步的时候其他玩家输入。后续预测他继续输入这些不同步的输入，但是要做个处理 回滚的最大次数。超过该次数。就降低客户端的刷新间隔，获取服务器更多的权威帧。
-                //目前是预测帧使用其他玩家权威帧的继续输入，可能会减少回滚。  本地玩家依然采用之前输入的帧
-                LSClientHelper.CopyOtherInputsTo(room, authorityFrameInput, oneFrameInputs); 
+                //目前是预测帧使用其他玩家权威帧的继续输入，可能会减少回滚。  本地玩家依然采用之前输入的帧,其他玩家暂时不用上一帧的输入
+                // LSClientHelper.CopyOtherInputsTo(room, authorityFrameInput, oneFrameInputs); 
+                
                 room.Update(oneFrameInputs);
             }
             

@@ -5,18 +5,24 @@ namespace ET
 {
     public static class LSUnitComponentCreatorRegistry
     {
-        private static readonly Lazy<Dictionary<string, ILSUnitComponentCreator>> CreatorsLazy = new(BuildCreators);
+        [StaticField]
+        private static Dictionary<string, ILSUnitComponentCreator> CreatorsLazy;
 
+        static LSUnitComponentCreatorRegistry()
+        {
+            CreatorsLazy = BuildCreators();
+        }
         public static bool TryGet(string name, out ILSUnitComponentCreator creator)
         {
-            return CreatorsLazy.Value.TryGetValue(name, out creator);
+        
+            return CreatorsLazy.TryGetValue(name, out creator);
         }
 
         private static Dictionary<string, ILSUnitComponentCreator> BuildCreators()
         {
             Dictionary<string, ILSUnitComponentCreator> creators = new();
 
-            foreach (Type type in CodeTypes.Instance.GetTypes(typeof(LSUnitComponentAttribute)))
+            foreach (Type type in CodeTypes.Instance.GetTypes(typeof (LSUnitComponentAttribute)))
             {
                 if (type.ContainsGenericParameters)
                 {
@@ -30,7 +36,7 @@ namespace ET
                     continue;
                 }
 
-                foreach (object attribute in type.GetCustomAttributes(typeof(LSUnitComponentAttribute), false))
+                foreach (object attribute in type.GetCustomAttributes(typeof (LSUnitComponentAttribute), false))
                 {
                     if (attribute is not LSUnitComponentAttribute attr)
                     {

@@ -14,7 +14,7 @@ namespace ET
         {
             return Fiber.Instance != null? Fiber.Instance.Log : Logger.Instance.Log;
         }
-        
+     
         [Conditional("DEBUG")]
         public static void Debug(string msg)
         {

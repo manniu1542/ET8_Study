@@ -23,7 +23,20 @@ namespace ET.Client
         private static void Update(this LSClientUpdater self)
         {
             Room room = self.GetParent<Room>();
-            long timeNow = TimeInfo.Instance.ServerNow();
+            // 客户端必须比服务端提前足够时间推进预测帧，否则本帧输入到达服务端时，
+            // 服务端已推进过该帧并用空输入代替，权威帧回来后必然预测失败并回滚。
+            LockStepPingComponent pingComponent = room.GetComponent<LockStepPingComponent>();
+            long rtt = pingComponent == null ? 0 : pingComponent.Ping;
+            long advanceTime = Math.Min(
+                (long)LSConstValue.MaxAheadOfFrameCount * LSConstValue.UpdateInterval,
+                Math.Max(LSConstValue.MinInputAdvanceTime, rtt / 2 + LSConstValue.InputAdvanceMarginTime));
+            // ServerNow() 已与服务端墙钟对齐，再叠加提前量就等价于"服务端未来时刻"的帧。
+            long realTimeStart = TimeInfo.Instance.ServerNow();
+            long timeNow = realTimeStart + advanceTime;
+            // 预测上限要容得下 输入提前量 + 权威帧回传延迟 这两段帧数。
+            room.MaxPredictionCount = Math.Max(
+                LSConstValue.DefaultMaxPredictionCount,
+                (int)(advanceTime * 2 / LSConstValue.UpdateInterval) + 1);
             Scene root = room.Root();
 
             int i = 0;
@@ -58,25 +71,25 @@ namespace ET.Client
                 {
                     self.RunAlignmentFramesInput(ref self.Input);
                 }
-                
+
                 frameMessage.Input = self.Input;
-                Log.Warning($"客户端推送的输入信息："+self.Input);
+                if (self.Input.listInput != null && self.Input.listInput.Length > 0)
+                    LSLog.Warning(room.LSWorld, $"客户端推送的输入信息：" + self.Input);
+
                 root.GetComponent<ClientSenderComponent>().Send(frameMessage);
                 // 6. 本帧输入已经消费完，清空，等待下一次渲染帧期间产生的新指令
                 self.Input.Reset();
-                if (LockStepTrace.Enabled)
+            
+                
+                //如果权威帧大于等于  预测帧  ，则需要追帧
+                if (room.AuthorityFrame >= room.PredictionFrame && i <= LSConstValue.OneCatchUpFramesMax)
                 {
-                    LockStepTrace.Log(LockStepTrace.EvClientInput,
-                        room.PredictionFrame,
-                        authorityFrame: room.AuthorityFrame,
-                        predictionFrame: room.PredictionFrame,
-                        detail: frameMessage.Input.ToString(),
-                        clientId: self.MyId.ToString());
+                    continue;
                 }
-              
                 // 如果处理超过 5 毫秒，就先跳出，避免一帧内处理太久，避免让客户端根服务端差距太大。导致客户端一直回滚数据，回滚数据过大导致客户端卡死
+                
                 long timeNow2 = TimeInfo.Instance.ServerNow();
-                if (timeNow2 - timeNow > 5)
+                if (timeNow2 - realTimeStart > 5 && room.PredictionFrame > room.AuthorityFrame)
                 {
                     break;
                 }
@@ -87,7 +100,7 @@ namespace ET.Client
         {
             Room room = self.GetParent<Room>();
             FrameBuffer frameBuffer = room.FrameBuffer;
-            //如果这一帧是确定帧的话。就直接那一帧的输入消息
+            //如果这一帧是确定帧的输入。就直接那一帧的输入消息
             if (frame <= room.AuthorityFrame)
             {
                 return frameBuffer.FrameInputs(frame);
@@ -97,12 +110,12 @@ namespace ET.Client
             OneFrameInputs predictionFrame = frameBuffer.FrameInputs(frame);
             // 推进 FrameBuffer 到当前帧（准备好数据结构）
             frameBuffer.MoveForward(frame);
-
-            if (frameBuffer.CheckFrame(room.AuthorityFrame))
-            {
-                OneFrameInputs authorityFrame = frameBuffer.FrameInputs(room.AuthorityFrame);
-                authorityFrame.CopyTo(predictionFrame);
-            }
+            //也是避免回滚做的预测输入，权威帧那一帧拿出来看看其他玩家有什么输入依旧保持，RTS游戏不适合
+            // if (frameBuffer.CheckFrame(room.AuthorityFrame))
+            // {
+            //     OneFrameInputs authorityFrame = frameBuffer.FrameInputs(room.AuthorityFrame);
+            //     authorityFrame.CopyTo(predictionFrame);
+            // }
 
             predictionFrame.Inputs[self.MyId] = self.Input;
 
@@ -113,8 +126,6 @@ namespace ET.Client
         {
             input.Reset();
         }
-
-        
 
         /// <summary>
         /// 测试序列化

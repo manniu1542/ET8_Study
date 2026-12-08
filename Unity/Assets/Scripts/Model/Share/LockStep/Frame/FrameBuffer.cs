@@ -8,7 +8,7 @@ namespace ET
     /// 帧缓冲区（用于存储帧数据、快照、哈希值）
     /// 典型应用场景：帧同步游戏中，每一帧需要保存玩家输入、游戏状态快照以及校验用的哈希值
     /// </summary>
-    public class FrameBuffer: Object
+    public class FrameBuffer : Object
     {
         // 当前能保存的最大帧号（动态向前推进）
         public int MaxFrame { get; private set; }
@@ -26,16 +26,16 @@ namespace ET
         /// 构造函数
         /// </summary>
         /// <param name="frame">起始帧号</param>
-        /// <param name="capacity">缓存容量（默认60秒 * 每秒帧数）  1分钟所有帧数</param>
-        public FrameBuffer(int frame = 0, int capacity = LSConstValue.FrameBufferFrameCount )
+        /// <param name="capacity"></param>
+        public FrameBuffer(int frame = -1, int capacity = LSConstValue.FrameBufferFrameSize)
         {
-            // 初始最大帧号（默认给30秒的范围，最多给 当前帧的后半分钟的帧数）
-            this.MaxFrame = frame + LSConstValue.FrameCountPerSecond * 30;
+            //使求余可以达成环形      不-1  就会造成 （++this.MaxFrame） % capacity  有bug
+            this.MaxFrame = frame + capacity  ;
 
             this.frameInputs = new List<OneFrameInputs>(capacity);
             this.snapshots = new List<MemoryBuffer>(capacity);
             this.hashs = new List<long>(capacity);
-            
+
             // 预先分配好所有缓冲区，避免运行时GC压力
             for (int i = 0; i < this.snapshots.Capacity; ++i)
             {
@@ -60,7 +60,7 @@ namespace ET
             EnsureFrame(frame);
             this.hashs[frame % this.frameInputs.Capacity] = hash;
         }
-        
+
         /// <summary>
         /// 获取某一帧的哈希值
         /// </summary>
@@ -98,7 +98,7 @@ namespace ET
                 throw new Exception($"frame out: {frame}, maxframe: {this.MaxFrame}");
             }
         }
-        
+
         /// <summary>
         /// 获取某一帧的输入（玩家操作）
         /// </summary>
@@ -110,26 +110,26 @@ namespace ET
         }
 
         /// <summary>
-        /// 推进最大帧（如果快接近上限了，就扩展1帧）
+        /// 环形清理帧
         /// </summary>
         public void MoveForward(int frame)
         {
-            // 如果最大帧号距离当前帧还大于1秒，则不需要扩展
-            if (this.MaxFrame - frame > LSConstValue.FrameCountPerSecond) 
+            //  环形快照 持有数量,  如果预先的帧
+            if (this.MaxFrame - frame > LSConstValue.FrameBufferClearRemainSign)
             {
                 return;
             }
-            
-            // 推进一帧
+
+            // 推进一帧    
             ++this.MaxFrame;
-            
+
             // 清理该帧对应的输入数据（为新帧复用）
             OneFrameInputs oneFrameInputs = this.FrameInputs(this.MaxFrame);
             oneFrameInputs.Inputs.Clear();
         }
 
         /// <summary>
-        /// 获取某一帧的状态快照
+        /// 获取某一帧的状态快照     （获取完之后就会设置SaveLSWorld 帧快照。并把快照的内容设置 hash值）
         /// </summary>
         public MemoryBuffer Snapshot(int frame)
         {

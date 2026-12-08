@@ -2,13 +2,13 @@
 
 namespace ET
 {
-    public class LogMsg: Singleton<LogMsg>, ISingletonAwake
+    public class LogMsg : Singleton<LogMsg>, ISingletonAwake
     {
         private readonly HashSet<ushort> ignore = new()
         {
-            OuterMessage.C2G_Ping, 
-            OuterMessage.G2C_Ping, 
-            OuterMessage.C2G_Benchmark, 
+            OuterMessage.C2G_Ping,
+            OuterMessage.G2C_Ping,
+            OuterMessage.C2G_Benchmark,
             OuterMessage.G2C_Benchmark,
         };
 
@@ -23,6 +23,8 @@ namespace ET
             {
                 return;
             }
+
+            //避免信息太多勿扰日志
             fiber.Log.Debug(msg.ToString());
         }
     }

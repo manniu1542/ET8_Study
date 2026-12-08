@@ -4,7 +4,8 @@ namespace ET.Client
 {
     [EntitySystemOf(typeof(LockStepPingComponent))]
     [FriendOf(typeof(ET.Client.LockStepPingComponent))]
-    public static partial class LockStepPingComponentSystem
+    public static partial class 
+            LockStepPingComponentSystem
     {
         [EntitySystem]
         private static void Awake(this LockStepPingComponent self)
@@ -53,7 +54,7 @@ namespace ET.Client
                     // 还是说 这个是 ping 消息，要保证 他的请求体足够小 不给他传参，让他的响应时间足够的快，
                     m2C_Ping.Time = time1 + self.Ping / 2;
                     //根据ping 值, 动态调整 更新 帧率（默认帧率 是 固定 50毫秒 更新一次 ） 
-                    self.ClientHandleExceptionNet(self.Ping, m2C_Ping);
+                    // self.ClientHandleExceptionNet(self.Ping, m2C_Ping);
                 }
                 catch (RpcException e)
                 {
@@ -94,8 +95,8 @@ namespace ET.Client
             int serverToClientRunFrame = (int)(serverToClientTimeDiff / LSConstValue.UpdateInterval);
             int ServerCurrentFrame = Data.Frame + serverToClientRunFrame;
             int CurrentAheadOfFrame = room.PredictionFrame - ServerCurrentFrame;
-            Log.Info($"serverToClientTimeDiff {serverToClientTimeDiff}, serverToClientRunFrame:{serverToClientRunFrame}," +
-                $" 服务器帧 :{ServerCurrentFrame}, 客户端帧 :{ room.PredictionFrame } CurrentAheadOfFrame:{CurrentAheadOfFrame}");
+            // Log.Info($"serverToClientTimeDiff {serverToClientTimeDiff}, serverToClientRunFrame:{serverToClientRunFrame}," +
+            //     $" 服务器帧 :{ServerCurrentFrame}, 客户端帧 :{ room.PredictionFrame } CurrentAheadOfFrame:{CurrentAheadOfFrame}");
 
             #endregion
 
@@ -107,7 +108,7 @@ namespace ET.Client
             long floatingFps = LSConstValue.FrameCountPerSecond + TargetAheadOfFrame - CurrentAheadOfFrame;
             //时间的更新频率
             int newInterval = Math.Clamp((int)(1000 / floatingFps), LSConstValue.MinUpdateInterval, LSConstValue.MaxUpdateInterval);
-            Log.Info($"floatingFps {floatingFps} newInterval:{newInterval}");
+            // Log.Info($"floatingFps {floatingFps} newInterval:{newInterval}");
             // 参数：新的间隔 + 当前预测帧（保证调整后时间对齐）
             room.FixedTimeCounter.ChangeInterval(newInterval, room.PredictionFrame);
             //调整客户端预测输入数量

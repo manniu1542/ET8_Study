@@ -9,6 +9,7 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene root, Room2C_AdjustUpdateTime message)
         {
+            return;
             // 获取当前房间
             Room room = root.GetComponent<Room>();
 

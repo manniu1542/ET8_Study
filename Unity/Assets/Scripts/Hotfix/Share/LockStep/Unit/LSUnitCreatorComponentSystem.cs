@@ -82,7 +82,7 @@ namespace ET
             LSMapComponent lsMapComponent = world.GetComponent<LSMapComponent>();
             if (type == LSUnitType.Build && !lsMapComponent.IsCreateBuild(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId))
             {
-                Log.Debug("格子有物体，不能创建物体！");
+                Log.Debug($"逻辑帧：{self.LSWorld().Frame}，格子有物体，不能创建物体！");
                 return;
             }
 
@@ -125,6 +125,8 @@ namespace ET
                 {
                     Log.Error("缺少组件：" + scr);
                 }
+
+                
             }
 
             EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Create()

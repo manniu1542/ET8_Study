@@ -47,12 +47,12 @@ namespace ET
     {
         // 权威有序：下标即执行顺序，先发生的操作在前
         [MemoryPackOrder(0)]
-        public OneInput[] listInput;
+        public OneInput[] listInput ;
 
         // [MemoryPackConstructor]
         // public LSInput()
         // {
-        //
+        //     
         // }
 
         /// <summary>
