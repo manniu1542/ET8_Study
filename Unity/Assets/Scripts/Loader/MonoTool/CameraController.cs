@@ -47,14 +47,7 @@ public class CameraController : MonoBehaviour
         upRect = new Rect(0, Screen.height - moveBoarder, Screen.width, moveBoarder);
         downRect = new Rect(0, 0, Screen.width, moveBoarder);
 
-        float planeOffsetX = mapPlane.localScale.x * PLANE_SCALE / 2;
-        float planeOffsetZ = mapPlane.localScale.z * PLANE_SCALE / 2;
-        mapMinBounds = new Vector3(mapPlane.position.x - planeOffsetX, 0, mapPlane.position.z - planeOffsetZ);
-        mapMaxBounds = new Vector3(mapPlane.position.x + planeOffsetX, 0, mapPlane.position.z + planeOffsetZ);
-        mapMinBounds.x += mapCameraEdgeBorder;
-        mapMinBounds.z += mapCameraEdgeBorder;
-        mapMaxBounds.x -= mapCameraEdgeBorder;
-        mapMaxBounds.z -= mapCameraEdgeBorder;
+        SetGround(mapPlane);
 
         controls = new Controls();
         controls.Player.MoveCamera.performed += SetMoveInput;
@@ -66,8 +59,22 @@ public class CameraController : MonoBehaviour
         controls.Enable();
     }
 
+    public void SetGround(Transform _mapPlane)
+    {
+       if(_mapPlane==null)return;
+       this.mapPlane = _mapPlane;
+        float planeOffsetX = _mapPlane.localScale.x * PLANE_SCALE / 2;
+        float planeOffsetZ = _mapPlane.localScale.z * PLANE_SCALE / 2;
+        mapMinBounds = new Vector3(_mapPlane.position.x - planeOffsetX, 0, _mapPlane.position.z - planeOffsetZ);
+        mapMaxBounds = new Vector3(_mapPlane.position.x + planeOffsetX, 0, _mapPlane.position.z + planeOffsetZ);
+        mapMinBounds.x += mapCameraEdgeBorder;
+        mapMinBounds.z += mapCameraEdgeBorder;
+        mapMaxBounds.x -= mapCameraEdgeBorder;
+        mapMaxBounds.z -= mapCameraEdgeBorder;
+    }
     void Update()
     {
+        if(this.mapPlane==null)return;
         if (followTransform != null)
         {
             transform.position = followTransform.position;

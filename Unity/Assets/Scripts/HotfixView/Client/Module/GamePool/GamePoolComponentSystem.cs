@@ -3,20 +3,20 @@ using UnityEngine;
 
 namespace ET
 {
-    [EntitySystemOf(typeof(GamePoolComponent))]
-    [LSEntitySystemOf(typeof(GamePoolComponent))]
-    [FriendOf(typeof(GamePoolComponent))]
+    [EntitySystemOf(typeof(GamePoolViewComponent))]
+    [LSEntitySystemOf(typeof(GamePoolViewComponent))]
+    [FriendOf(typeof(GamePoolViewComponent))]
     public static partial class GamePoolComponentSystem
     {
         [EntitySystem]
-        private static void Awake(this GamePoolComponent self)
+        private static void Awake(this GamePoolViewComponent self)
         {
             self.PoolRoot = new GameObject("PoolRoot").transform;
             self.PoolRoot.SetParent(null);
         }
 
         [EntitySystem]
-        private static void Destroy(this GamePoolComponent self)
+        private static void Destroy(this GamePoolViewComponent self)
         {
             UnityEngine.Object.Destroy(self.PoolRoot.gameObject);
             self.PoolRoot = null;
@@ -25,7 +25,7 @@ namespace ET
         }
 
         /// <summary>增加</summary>
-        private static void Add(this GamePoolComponent self, string key, GameObject go)
+        private static void Add(this GamePoolViewComponent self, string key, GameObject go)
         {
             if (!self.DicObject.ContainsKey(key))
             {
@@ -36,7 +36,7 @@ namespace ET
         }
 
         /// <summary>回收</summary>
-        public static void Recovery(this GamePoolComponent self, GameObject destoryGo)
+        public static void Recovery(this GamePoolViewComponent self, GameObject destoryGo)
         {
             if (self == null) return;
 
@@ -53,7 +53,7 @@ namespace ET
         }
 
         /// <summary>取出可用的物体</summary>
-        private static GameObject FindUsable(this GamePoolComponent self, string key)
+        private static GameObject FindUsable(this GamePoolViewComponent self, string key)
         {
             if (self.DicObject.ContainsKey(key))
             {
@@ -61,6 +61,7 @@ namespace ET
                 {
                     GameObject go = self.DicObject[key].Peek();
                     var tempGo = GameObject.Instantiate(go);
+                    tempGo.name = key;
                     tempGo.transform.position = Vector3.zero;
                     tempGo.transform.rotation = Quaternion.identity;
                     return tempGo;
@@ -77,37 +78,37 @@ namespace ET
         }
 
         /// <summary>创建实例</summary>
-        public static ETTask<GameObject> CreateObject(this GamePoolComponent self, string key)
+        public static ETTask<GameObject> CreateObject(this GamePoolViewComponent self, string key)
         {
             return self.CreateObject(key, null, Vector3.zero, Quaternion.identity);
         }
 
         /// <summary>创建实例</summary>
-        public static ETTask<GameObject> CreateObject(this GamePoolComponent self, string key, Transform parent)
+        public static ETTask<GameObject> CreateObject(this GamePoolViewComponent self, string key, Transform parent)
         {
             return self.CreateObject(key, parent, Vector3.zero, Quaternion.identity);
         }
 
         /// <summary>创建实例</summary>
-        public static ETTask<GameObject> CreateObject(this GamePoolComponent self, string key, Vector3 position)
+        public static ETTask<GameObject> CreateObject(this GamePoolViewComponent self, string key, Vector3 position)
         {
             return self.CreateObject(key, null, position, Quaternion.identity);
         }
 
         /// <summary>创建实例</summary>
-        public static ETTask<GameObject> CreateObject(this GamePoolComponent self, string key, Transform parent, Vector3 position)
+        public static ETTask<GameObject> CreateObject(this GamePoolViewComponent self, string key, Transform parent, Vector3 position)
         {
             return self.CreateObject(key, parent, position, Quaternion.identity);
         }
 
         ///<summary>创建一个New GameObject</summary>
-        public static GameObject CreateNewObject(this GamePoolComponent self, string key)
+        public static GameObject CreateNewObject(this GamePoolViewComponent self, string key)
         {
             return self.CreateNewObject(key, null);
         }
 
         ///<summary>创建一个New GameObject</summary>
-        public static GameObject CreateNewObject(this GamePoolComponent self, string key, Transform parent)
+        public static GameObject CreateNewObject(this GamePoolViewComponent self, string key, Transform parent)
         {
             GameObject tempGo = self.FindUsable(key);
             if (tempGo == null)
@@ -133,7 +134,7 @@ namespace ET
         }
 
         /// <summary>创建实例</summary>
-        public static async ETTask<GameObject> CreateObject(this GamePoolComponent self, string key, Transform parent, Vector3 position,
+        public static async ETTask<GameObject> CreateObject(this GamePoolViewComponent self, string key, Transform parent, Vector3 position,
         Quaternion quaternion)
         {
             GameObject tempGo = self.FindUsable(key);
@@ -161,14 +162,14 @@ namespace ET
         }
 
         ///<summary>设置缓存</summary>
-        private static void SetCache(this GamePoolComponent self, string key, GameObject tempGo)
+        private static void SetCache(this GamePoolViewComponent self, string key, GameObject tempGo)
         {
             tempGo.SetActive(true);
             self.DicObjectKey.Add(tempGo, key);
         }
 
         /// <summary>清空某类游戏对象</summary>
-        public static void Clear(this GamePoolComponent self, string key, bool remove = true)
+        public static void Clear(this GamePoolViewComponent self, string key, bool remove = true)
         {
             if (self.DicObject.ContainsKey(key))
             {
@@ -188,13 +189,13 @@ namespace ET
         }
 
         ///<summary>释放游戏场景Key</summary>
-        public static async ETTask UnLoadGameScenKey(this GamePoolComponent self)
+        public static async ETTask UnLoadGameScenKey(this GamePoolViewComponent self)
         {
             self.ClearAll();
         }
 
         /// <summary>清空池中所有游戏对象</summary>
-        public static void ClearAll(this GamePoolComponent self)
+        public static void ClearAll(this GamePoolViewComponent self)
         {
             foreach (var item in self.DicObject)
             {

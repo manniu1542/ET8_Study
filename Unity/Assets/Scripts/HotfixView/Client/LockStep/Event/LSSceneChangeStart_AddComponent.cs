@@ -15,8 +15,9 @@ namespace ET.Client
             ResourcesLoaderComponent resourcesLoaderComponent = room.AddComponent<ResourcesLoaderComponent>();
             room.AddComponent<UIComponent>();
 
+      
             //对象池组件 
-            var gamePool = room.AddComponent<GamePoolComponent>();
+            var gamePool = room.AddComponent<GamePoolViewComponent>();
             // 创建房间UI
             await UIHelper.Create(args.Room, UIType.UILSRoom, UILayer.Low);
             // 加载场景资源

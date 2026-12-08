@@ -27,7 +27,7 @@ namespace ET
         /// </summary>
         /// <param name="frame">起始帧号</param>
         /// <param name="capacity">缓存容量（默认60秒 * 每秒帧数）  1分钟所有帧数</param>
-        public FrameBuffer(int frame = 0, int capacity = LSConstValue.FrameCountPerSecond * 60)
+        public FrameBuffer(int frame = 0, int capacity = LSConstValue.FrameBufferFrameCount )
         {
             // 初始最大帧号（默认给30秒的范围，最多给 当前帧的后半分钟的帧数）
             this.MaxFrame = frame + LSConstValue.FrameCountPerSecond * 30;

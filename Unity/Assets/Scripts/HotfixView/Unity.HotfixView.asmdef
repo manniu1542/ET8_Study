@@ -11,7 +11,9 @@
         "Unity.Hotfix",
         "Unity.ModelView",
         "YooAsset",
-        "BEPUPhysics"
+        "BEPUPhysics",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

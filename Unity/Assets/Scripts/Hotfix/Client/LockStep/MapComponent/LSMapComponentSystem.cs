@@ -3,6 +3,24 @@ using Lockstep.Math;
 
 namespace ET
 {
+    
+    [Event(SceneType.LockStepClient | SceneType.LockStepServer)]
+    [FriendOfAttribute(typeof(ET.LSMapComponent))]
+    public class LSMapComponentUnitEvent_Create : AEvent<LSWorld, UnitEvent_Create>
+    {
+        protected override async ETTask Run(LSWorld root, UnitEvent_Create args)
+        {
+
+
+            var scr = root.GetComponent<LSMapComponent>();
+            if (args.type == LSUnitType.Build)
+            {
+                scr.AddBuildObstacle(args.V3Pos, args.ConfigId);
+            }
+
+            await ETTask.CompletedTask;
+        }
+    }
     [FriendOf(typeof(LSMapComponent))]
     [FriendOf(typeof(AStarPathComponent))]
     [EntitySystemOf(typeof(LSMapComponent))]
@@ -10,16 +28,10 @@ namespace ET
     public static partial class LSMapComponentSystem
     {
         [EntitySystem]
-        private static void Awake(this LSMapComponent self, string mapName)
+        private static void Awake(this LSMapComponent self, int mapID)
         {
-            foreach (var mapinfo in MapConfigCategory.Instance.GetAll())
-            {
-                if (mapinfo.Value.Name == mapName)
-                {
-                    self.mapConfig = mapinfo.Value;
-                    break;
-                }
-            }
+       
+            self.mapConfig = MapConfigCategory.Instance.Get(mapID);
 
             self.hsDynamicBlocked = new HashSet<LVector2Int>();
             self.pathFinding = self.AddComponent<AStarPathComponent>();

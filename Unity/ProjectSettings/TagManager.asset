@@ -4,7 +4,8 @@
 TagManager:
   serializedVersion: 2
   tags:
-  - NavMesh
+  - Unit
+  - OverlayCam
   layers:
   - Default
   - TransparentFX
@@ -14,15 +15,15 @@ TagManager:
   - UI
   - 
   - 
-  - Map
-  - Hidden
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Ground
+  - World
+  - Building
+  - Selection
+  - Unit
+  - Minimap
+  - FogVision
+  - Projectile
+  - Overlay
   - 
   - 
   - 

@@ -1,4 +1,6 @@
-﻿namespace ET
+﻿using ET.Server;
+
+namespace ET
 {
     [Invoke((long)SceneType.Main)]
     public class FiberInit_Main : AInvokeHandler<FiberInit, ETTask>

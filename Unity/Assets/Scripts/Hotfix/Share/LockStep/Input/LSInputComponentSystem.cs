@@ -1,61 +1,15 @@
-using System;
-using System.Collections.Generic;
-using ET.Client;
-using Lockstep.Math;
-
 namespace ET
 {
     [EntitySystemOf(typeof(LSInputComponent))]
     [LSEntitySystemOf(typeof(LSInputComponent))]
+    [FriendOfAttribute(typeof(ET.LSInputComponent))]
     public static partial class LSInputComponentSystem
     {
-        [EntitySystem]
-        private static void Awake(this LSInputComponent self)
-        {
-            self.dicTypeCommand = new Dictionary<LSCommandType, ILSInputCommand>();
-
-            // 反射收集所有带 LSInputCommand 特性的执行器
-            foreach (Type type in CodeTypes.Instance.GetTypes(typeof(LSInputCommandAttribute)))
-            {
-                if (type.ContainsGenericParameters)
-                {
-                    Log.Error($"LSInputCommand {type.Name} 不能是未封闭的泛型类型");
-                    continue;
-                }
-
-                ILSInputCommand command = Activator.CreateInstance(type) as ILSInputCommand;
-                if (command == null)
-                {
-                    Log.Error($"LSInputCommand {type.Name} 需要继承 ILSInputCommand");
-                    continue;
-                }
-
-                object[] attrs = type.GetCustomAttributes(typeof(LSInputCommandAttribute), false);
-                if (attrs.Length == 0)
-                {
-                    continue;
-                }
-
-                foreach (object attr in attrs)
-                {
-                    LSInputCommandAttribute commandAttribute = attr as LSInputCommandAttribute;
-                    self.dicTypeCommand[commandAttribute.Type] = command;
-                }
-            }
-        }
-        [EntitySystem]
-        private static void Destroy(this LSInputComponent self)
-        {
-
-
-            self.dicTypeCommand.Clear();
-        }
-
         [LSEntitySystem]
         private static void LSUpdate(this LSInputComponent self)
         {
             LSPlayer player = self.GetParent<LSPlayer>();
-            
+
             self.ProcessRTSCommands(player);
         }
 
@@ -73,8 +27,11 @@ namespace ET
             var lsworld = self.LSWorld();
             foreach (OneInput one in input.listInput)
             {
-                var command =  self.dicTypeCommand[one.CommandType];
-                command.Handle(lsworld,one,player.Id);
+                if (LSInputCommandRegistry.TryGet(one.CommandType, out ILSInputCommand command))
+                {
+                    command.Handle(lsworld, one, player.Id);
+                }
+
                 // switch (one.CommandType)
                 // {
                 //     case LSCommandType.Move:
@@ -171,8 +128,6 @@ namespace ET
                 // }
             }
         }
-
-       
 
         /// <summary>
         /// 输入驱动 unit的状态（目前处于什么状态下）

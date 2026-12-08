@@ -42,6 +42,7 @@ namespace ET.Client
                 }
 
                 ++room.PredictionFrame;
+                //快照当前的输入
                 OneFrameInputs oneFrameInputs = self.GetOneFrameMessages(room.PredictionFrame);
                 //根据这一帧的输入数据。来驱动 帧同步逻辑（房间的 数据缓存，以及帧同步世界的玩家 逻辑表现）
                 room.Update(oneFrameInputs);
@@ -57,22 +58,22 @@ namespace ET.Client
                 {
                     self.RunAlignmentFramesInput(ref self.Input);
                 }
-
+                
                 frameMessage.Input = self.Input;
-
-                self.TestSimulateInput(ref frameMessage);
-
+                Log.Warning($"客户端推送的输入信息："+self.Input);
                 root.GetComponent<ClientSenderComponent>().Send(frameMessage);
+                // 6. 本帧输入已经消费完，清空，等待下一次渲染帧期间产生的新指令
+                self.Input.Reset();
                 if (LockStepTrace.Enabled)
                 {
                     LockStepTrace.Log(LockStepTrace.EvClientInput,
                         room.PredictionFrame,
                         authorityFrame: room.AuthorityFrame,
                         predictionFrame: room.PredictionFrame,
-                        detail: self.Input.ToString(),
+                        detail: frameMessage.Input.ToString(),
                         clientId: self.MyId.ToString());
                 }
-
+              
                 // 如果处理超过 5 毫秒，就先跳出，避免一帧内处理太久，避免让客户端根服务端差距太大。导致客户端一直回滚数据，回滚数据过大导致客户端卡死
                 long timeNow2 = TimeInfo.Instance.ServerNow();
                 if (timeNow2 - timeNow > 5)
@@ -113,24 +114,7 @@ namespace ET.Client
             input.Reset();
         }
 
-        /// <summary>
-        /// 模拟测试输入
-        /// </summary>
-        /// <param name="self"></param>
-        /// <param name="input"></param>
-        private static void TestSimulateInput(this LSClientUpdater self, ref FrameMessage input)
-        {
-            if (input.Frame == 10)
-            {
-                LSInput value = input.Input;
-                value.Add(new OneInput()
-                {
-                    CommandType = LSCommandType.Attack,
-                    UnitIds = new[] { 10, 11 }
-                });
-                input.Input = value;
-            }
-        }
+        
 
         /// <summary>
         /// 测试序列化

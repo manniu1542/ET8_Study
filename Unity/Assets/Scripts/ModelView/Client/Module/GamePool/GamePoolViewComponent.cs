@@ -5,7 +5,7 @@ namespace ET
 {
     ///<summary>GameObject 对象池</summary>
     [ComponentOf]
-    public class GamePoolComponent : Entity, IAwake, IDestroy
+    public class GamePoolViewComponent : Entity, IAwake, IDestroy
     {
      
         ///<summary>Game对象容器</summary>

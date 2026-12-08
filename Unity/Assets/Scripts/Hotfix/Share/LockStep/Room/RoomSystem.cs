@@ -44,7 +44,7 @@ namespace ET
             }
 
             // 创建loading界面
-            var mapCpt = lsWorld.AddComponent<LSMapComponent, string>(self.Name);
+            var mapCpt = lsWorld.AddComponent<LSMapComponent, int>(1);
 
             // 同步前的准备工作：帧同步组件挂载（挂在 LSWorld，参与帧快照与回滚）
             lsWorld.AddComponent<BuffComponent>();
@@ -71,14 +71,8 @@ namespace ET
                 {
                     ConfigId = 1,
                     PlayerId = unitInfo.PlayerId,
-                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[0], 1L, mapCpt.mapConfig.PlayerInitPos[1]),
-                },true);
-                lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
-                {
-                    ConfigId = 1,
-                    PlayerId = unitInfo.PlayerId,
-                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[0], 1L, mapCpt.mapConfig.PlayerInitPos[1]),
-                },true);
+                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[i], 1L, mapCpt.mapConfig.PlayerInitPos[i + 1]),
+                }, true);
             }
         }
 
@@ -191,6 +185,7 @@ namespace ET
             //较高延迟
             if (RTT > 200)
             {
+                //提示转圈 ，停止预测 避免频繁回滚。
                 self.MaxPredictionCount = 0;
             } //高延迟
             else if (RTT > 100)

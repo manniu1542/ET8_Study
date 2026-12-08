@@ -54,6 +54,15 @@ namespace ET
                     unitId =  self.Parent.Id
                 });
             }
+            else
+            {
+                EventSystem.Instance.Publish(self.LSWorld().Parent.Room(),new UnitEvent_HpChange()
+                {
+                    unitId =  self.Parent.Id,
+                    MaxHp =  self.MaxHp,
+                    CurHp =   self.CurHp
+                });
+            }
         }
     }
 }

@@ -143,7 +143,7 @@ namespace ET
         public int ConfigID;
 
         [MemoryPackOrder(3)]
-        public LVector2 V2Position;
+        public LVector3 V3Position;
 
         [MemoryPackOrder(4)]
         public int[] UnitIds;
@@ -157,7 +157,7 @@ namespace ET
             this.CommandType = LSCommandType.None;
             this.TargetUnitId = 0;
             this.ConfigID = 0;
-            this.V2Position = LVector2.zero;
+            this.V3Position = LVector3.zero;
             this.UnitIds = null;
             this.ParentUnitId = 0;
         }
@@ -167,7 +167,7 @@ namespace ET
             if (this.CommandType != other.CommandType) return false;
             if (this.TargetUnitId != other.TargetUnitId) return false;
             if (this.ConfigID != other.ConfigID) return false;
-            if (this.V2Position != other.V2Position) return false;
+            if (this.V3Position != other.V3Position) return false;
             if (this.ParentUnitId != other.ParentUnitId) return false;
 
             if (this.UnitIds == null || other.UnitIds == null)
@@ -189,7 +189,7 @@ namespace ET
             hash.Add((int)this.CommandType);
             hash.Add(this.TargetUnitId);
             hash.Add(this.ConfigID);
-            hash.Add(this.V2Position);
+            hash.Add(this.V3Position);
             hash.Add(this.ParentUnitId);
             if (this.UnitIds != null)
             {
@@ -205,9 +205,9 @@ namespace ET
 
         public override string ToString()
         {
-            return $"Type:{this.CommandType} Target:{this.TargetUnitId} " +
-                    $"Parent:{this.ParentUnitId} " +
-                    $"TaskID:{this.ConfigID} Grid:({this.V2Position.x},{this.V2Position.y}) " +
+            return $"Type:{this.CommandType} TargetUnitId:{this.TargetUnitId} " +
+                    $"ParentUnitId:{this.ParentUnitId} " +
+                    $"ConfigID:{this.ConfigID} V3Position:({this.V3Position.x},{this.V3Position.y},{this.V3Position.z}) " +
                     $"Units:[{string.Join(",", this.UnitIds ?? Array.Empty<int>())}]";
         }
     }

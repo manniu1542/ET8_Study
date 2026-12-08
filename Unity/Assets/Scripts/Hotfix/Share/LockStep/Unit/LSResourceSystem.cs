@@ -46,6 +46,7 @@ namespace ET
                 if (owner != null)
                 {
                     owner.ResourcesCount += gen.AmountPerInterval;
+                    owner.PublishResChanged();
                 }
             }
         }

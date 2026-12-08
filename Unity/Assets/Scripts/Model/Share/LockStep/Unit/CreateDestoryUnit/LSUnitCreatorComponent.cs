@@ -17,9 +17,5 @@ namespace ET
         [MemoryPackOrder(1)]
         public Queue<LSUnitCreateInfo> QueueCreateInfos { get; set; } 
         
-        [MemoryPackIgnore]
-        public   Dictionary<string, ILSUnitComponentCreator> dicCreators = new();
-
-        
     }
 }

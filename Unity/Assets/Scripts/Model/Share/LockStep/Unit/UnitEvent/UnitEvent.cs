@@ -1,12 +1,23 @@
 ﻿
 
+using Lockstep.Math;
+
 namespace ET
 {
+    
+    public struct LSPlayerResChanged
+    {
+        public long PlayerId;
+        public int ResourcesCount;
+    }
+    
     public struct UnitEvent_Create
     {
         public long playerId;
         public long unitId;
         public LSUnitType type;
+        public LVector3 V3Pos;
+        public int ConfigId;
     }
     public struct UnitEvent_Destroy
     {
@@ -15,6 +26,12 @@ namespace ET
     public struct UnitEvent_AddDestroy
     {
         public long unitId;
+    }
+    public struct UnitEvent_HpChange
+    {
+        public long unitId;
+        public int MaxHp;
+        public int CurHp;
     }
     public struct UnitEvent_Collision
     {

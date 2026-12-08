@@ -10,7 +10,7 @@ namespace ET
     public static partial class LSCollisionComponentSystem
     {
         [FriendOf(typeof(LSCollisionComponent))]
-        [LSUnitComponent("Transform")]
+        [LSUnitComponent("Collider")]
         public class LSTransformComponentCreator : ALSUnitComponentCreator<LSCollisionComponent>
         {
             public override LSCollisionComponent CreateComponent(LSUnit unit, LSUnitCreateInfo info)

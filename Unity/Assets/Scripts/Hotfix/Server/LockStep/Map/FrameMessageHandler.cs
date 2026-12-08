@@ -19,7 +19,7 @@ namespace ET.Server
 
             if (message.Frame < room.AuthorityFrame) // 小于AuthorityFrame，丢弃  过时 → 丢弃   
             {
-                Log.Warning($"FrameMessage < AuthorityFrame discard: {message}");
+                Log.Warning($"FrameMessage < AuthorityFrame discard: {message},");
                 return;
             }
 

@@ -313,8 +313,8 @@ namespace ET
                             Target = one.TargetUnitId,
                             Parent = one.ParentUnitId,
                             Task = one.ConfigID,
-                            GridX = one.V2Position.x.ToFloat(),
-                            GridZ = one.V2Position.y.ToFloat(),
+                            GridX = one.V3Position.x.ToFloat(),
+                            GridZ = one.V3Position.z.ToFloat(),
                             Units = one.UnitIds,
                         });
                     }

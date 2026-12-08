@@ -69,6 +69,8 @@ namespace ET
 		public string Res { get; set; }
 		/// <summary>需要的脚本类型</summary>
 		public string[] arrScr { get; set; }
+		/// <summary>需要的表现脚本类型</summary>
+		public string[] arrViewScr { get; set; }
 
 	}
 }

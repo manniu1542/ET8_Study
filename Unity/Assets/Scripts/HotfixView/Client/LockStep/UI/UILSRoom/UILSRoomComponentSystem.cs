@@ -40,6 +40,7 @@ namespace ET.Client
                 self.saveName = rc.Get<GameObject>("SaveName").GetComponent<InputField>();
                 self.saveReplay.onClick.AddListener(self.OnSaveReplay);
             }
+            self.OnInit();
         }
 
         [EntitySystem]
@@ -60,6 +61,8 @@ namespace ET.Client
                     self.predictFrameText.text = room.PredictionFrame.ToString();
                 }
             }
+
+            self.OnGameUpdate();
         }
 
         private static void OnSaveReplay(this UILSRoomComponent self)

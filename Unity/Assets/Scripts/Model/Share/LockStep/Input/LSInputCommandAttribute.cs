@@ -7,6 +7,7 @@
     }
 
     ///<summary></summary>
+    [EnableClass]
     public abstract class ALSInputCommand<T> : ILSInputCommand where T : LSEntity
     {
         public void Handle(LSWorld lsWorld, OneInput input,long playerId)

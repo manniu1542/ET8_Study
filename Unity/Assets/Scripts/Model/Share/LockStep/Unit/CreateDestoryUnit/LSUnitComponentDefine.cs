@@ -11,12 +11,11 @@ namespace ET
     {
         public string Name { get; }
 
-        public string[] DependsOn { get; }
+  
 
-        public LSUnitComponentAttribute(string name, params string[] dependsOn)
+        public LSUnitComponentAttribute(string name)
         {
             this.Name = name;
-            this.DependsOn = dependsOn ?? Array.Empty<string>();
         }
     }
 
@@ -31,17 +30,17 @@ namespace ET
     {
         public virtual void InitBuild(T cpt, LSUnitCreateInfo info, BuildConfig config)
         {
-            Log.Error($"错误的建筑类型：{info.ConfigId}");
+         
         }
 
         public virtual void InitSoldier(T cpt, LSUnitCreateInfo info, SoldierConfig config)
         {
-            Log.Error($"错误的士兵类型：{info.ConfigId}");
+          
         }
 
         public virtual void InitBullet(T cpt, LSUnitCreateInfo info, BulletConfig config, LSUnit parent)
         {
-            Log.Error($"错误的子弹类型：{info.ConfigId}");
+       
         }
 
         public abstract T CreateComponent(LSUnit unit, LSUnitCreateInfo info);
@@ -72,4 +71,7 @@ namespace ET
             }
         }
     }
+    
+    
+ 
 }

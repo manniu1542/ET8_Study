@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace ET
@@ -22,27 +21,6 @@ namespace ET
         private static void Awake(this LSUnitCreatorComponent self)
         {
             self.QueueCreateInfos = new Queue<LSUnitCreateInfo>();
-
-            foreach (Type type in CodeTypes.Instance.GetTypes(typeof(LSUnitComponentAttribute)))
-            {
-                ILSUnitComponentCreator creator = Activator.CreateInstance(type) as ILSUnitComponentCreator;
-                if (creator == null)
-                {
-                    continue;
-                }
-
-                foreach (object attribute in type.GetCustomAttributes(typeof(LSUnitComponentAttribute), false))
-                {
-                    LSUnitComponentAttribute attr = (LSUnitComponentAttribute)attribute;
-                    if (self.dicCreators.ContainsKey(attr.Name))
-                    {
-                        Log.Error($"LSUnit 组件创建器重复注册: {attr.Name}");
-                        continue;
-                    }
-
-                    self.dicCreators.Add(attr.Name, creator);
-                }
-            }
         }
 
         [EntitySystem]
@@ -90,7 +68,7 @@ namespace ET
                 ConfigId = input.ConfigID,
 
                 ParentUnitId = input.ParentUnitId,
-                V3Pos = input.V2Position,
+                V3Pos = input.V3Position,
             });
         }
 
@@ -99,7 +77,7 @@ namespace ET
             //TODO: 1.判断该位置有建筑了，就不再创建建筑，  2.目标已经死亡，子弹不在发射。玩家是否存活
             LSUnitType type = (LSUnitType)UnitConfigCategory.Instance.Get(unitCreateInfo.ConfigId).Type;
 
-            //判断1
+            //判断创建的条件：
             LSWorld world = self.LSWorld();
             LSMapComponent lsMapComponent = world.GetComponent<LSMapComponent>();
             if (type == LSUnitType.Build && !lsMapComponent.IsCreateBuild(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId))
@@ -127,41 +105,35 @@ namespace ET
             if (!isFree)
             {
                 int cost = GetCreateCost(unitCreateInfo.ConfigId, type);
-                if (cost > 0)
+                if (!lsPlayer.CostRes(cost))
                 {
-                    if (lsPlayer.ResourcesCount < cost)
-                    {
-                        Log.Debug($"资源不足，不能创建单位: ConfigId={unitCreateInfo.ConfigId}, Cost={cost}");
-                        return;
-                    }
-
-                    lsPlayer.ResourcesCount -= cost;
+                    Log.Debug($"资源不足，不能创建单位: ConfigId={unitCreateInfo.ConfigId}, Cost={cost}");
+                    return;
                 }
-                
-                
             }
-            
-            
-            
 
+            //实际创建
             LSUnit unit = lsUnitComponent.AddChild<LSUnit, long, int>(unitCreateInfo.PlayerId, unitCreateInfo.ConfigId, true);
             UnitConfig unitConfig = UnitConfigCategory.Instance.Get(unitCreateInfo.ConfigId);
             foreach (var scr in unitConfig.arrScr)
             {
-                self.dicCreators[scr].Create(unit, unitCreateInfo);
+                if (LSUnitComponentCreatorRegistry.TryGet(scr, out ILSUnitComponentCreator creator))
+                {
+                    creator.Create(unit, unitCreateInfo);
+                }
+                else
+                {
+                    Log.Error("缺少组件：" + scr);
+                }
             }
 
-            if (type == LSUnitType.Build)
-            {
-                lsMapComponent.AddBuildObstacle(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId);
-            }
-
-            //格子需要添加碰撞体，对应玩家需要添加对应单位，
             EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Create()
             {
                 playerId = unitCreateInfo.PlayerId,
                 unitId = unit.Id,
-                type = type
+                type = type,
+                ConfigId = unitCreateInfo.ConfigId,
+                V3Pos = unitCreateInfo.V3Pos
             });
         }
 
@@ -171,12 +143,12 @@ namespace ET
             {
                 case LSUnitType.Build:
                     return BuildConfigCategory.Instance.Contain(configId)
-                        ? BuildConfigCategory.Instance.Get(configId).CreateValue
-                        : 0;
+                            ? BuildConfigCategory.Instance.Get(configId).CreateValue
+                            : 0;
                 case LSUnitType.Soloder:
                     return SoldierConfigCategory.Instance.Contain(configId)
-                        ? SoldierConfigCategory.Instance.Get(configId).CreateValue
-                        : 0;
+                            ? SoldierConfigCategory.Instance.Get(configId).CreateValue
+                            : 0;
                 default:
                     return 0;
             }

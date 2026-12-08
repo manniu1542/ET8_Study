@@ -40,11 +40,15 @@ namespace ET
         /// 默认最多预测帧   格斗类2帧， 多人在线的话就 5-8帧
         /// </summary>
         public const int DefaultMaxPredictionCount = 5;
-        
+
+        /// <summary>
+        /// 环形快照容量， 
+        /// </summary>
+        public const int FrameBufferFrameCount = DefaultMaxPredictionCount + 3;
         /// <summary>
         /// 运行对齐帧数  帧同步开始先对其帧数(客户端不输入具体内容，就不会导致回滚问题，先稳定运行一定时间)， 对齐帧数后开始正常帧同步
         /// </summary>
-        public const int RunAlignmentFrames = 100;
+        public const int RunAlignmentFrames = 64;
 
 
     }

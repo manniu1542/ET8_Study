@@ -1,5 +1,5 @@
+using System.Collections.Generic;
 using MemoryPack;
-using NativeCollection;
 
 namespace ET
 {
@@ -10,8 +10,8 @@ namespace ET
     [MemoryPackable]
     public partial class LSUnitComponent : LSEntity, IAwake, ISerializeToEntity,IDestroy
     {
-        public List<long> listBuildIds;
-        public List<long> listSoldierIds;
-        public List<long> listBulletIds;
+        // public List<long> listBuildIds;
+        // public List<long> listSoldierIds;
+        // public List<long> listBulletIds;
     }
 }
