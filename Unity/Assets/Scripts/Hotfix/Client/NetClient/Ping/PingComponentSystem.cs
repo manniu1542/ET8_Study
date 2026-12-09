@@ -58,7 +58,7 @@ namespace ET.Client
                     long time2 = TimeInfo.Instance.ClientNow();
                     //RTT =Round Trip Time往返时间0延时  ，RTT/2 = 单程往返延时， 
                     self.Ping = time2 - time1;
-                    //response.Time +RTT/2 = 理想中服务端此刻的时间。   time2 客户端当前时间 。  
+                    //response.Time +RTT/2 = 理想中服务端此刻的时间。   time2 客户端当前时间 。 // 
                     //理想中服务端此刻的时间 - 客户端当前时间 = 服务端当前时间 - 客户端当前时间 = 服务端与客户端的时间差
                     TimeInfo.Instance.ServerMinusClientTime = response.Time + (time2 - time1) / 2 - time2;
                 }

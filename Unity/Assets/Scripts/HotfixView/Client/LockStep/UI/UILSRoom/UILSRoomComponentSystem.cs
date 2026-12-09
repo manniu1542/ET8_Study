@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ET.Client
 {
     [EntitySystemOf(typeof(UILSRoomComponent))]
-    [FriendOf(typeof (UILSRoomComponent))]
+    [FriendOf(typeof(UILSRoomComponent))]
     public static partial class UILSRoomComponentSystem
     {
         [EntitySystem]
@@ -40,6 +40,7 @@ namespace ET.Client
                 self.saveName = rc.Get<GameObject>("SaveName").GetComponent<InputField>();
                 self.saveReplay.onClick.AddListener(self.OnSaveReplay);
             }
+
             self.OnInit();
         }
 
@@ -50,7 +51,7 @@ namespace ET.Client
             if (self.frame != room.AuthorityFrame)
             {
                 self.frame = room.AuthorityFrame;
-                self.frameText.text = room.AuthorityFrame.ToString();
+                self.frameText.text = "权威帧:" + room.AuthorityFrame.ToString();
             }
 
             if (!room.IsReplay)
@@ -58,7 +59,7 @@ namespace ET.Client
                 if (self.predictFrame != room.PredictionFrame)
                 {
                     self.predictFrame = room.PredictionFrame;
-                    self.predictFrameText.text = room.PredictionFrame.ToString();
+                    self.predictFrameText.text = "预测帧:" + room.PredictionFrame.ToString();
                 }
             }
 

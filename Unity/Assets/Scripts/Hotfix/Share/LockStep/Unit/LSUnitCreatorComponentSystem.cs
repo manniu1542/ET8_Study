@@ -74,7 +74,9 @@ namespace ET
 
         public static void CreateUnit(this LSUnitCreatorComponent self, LSUnitCreateInfo unitCreateInfo, bool isFree = false)
         {
+            LSLog.Error(self.LSWorld(),"推送了创建UnitEvent_Create" );
             //TODO: 1.判断该位置有建筑了，就不再创建建筑，  2.目标已经死亡，子弹不在发射。玩家是否存活
+            
             LSUnitType type = (LSUnitType)UnitConfigCategory.Instance.Get(unitCreateInfo.ConfigId).Type;
 
             //判断创建的条件：
@@ -82,7 +84,7 @@ namespace ET
             LSMapComponent lsMapComponent = world.GetComponent<LSMapComponent>();
             if (type == LSUnitType.Build && !lsMapComponent.IsCreateBuild(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId))
             {
-                Log.Debug($"逻辑帧：{self.LSWorld().Frame}，格子有物体，不能创建物体！");
+                LSLog.Debug(world,$"格子有物体，不能创建物体！{unitCreateInfo}");
                 return;
             }
 
@@ -128,7 +130,7 @@ namespace ET
 
                 
             }
-
+        
             EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Create()
             {
                 playerId = unitCreateInfo.PlayerId,

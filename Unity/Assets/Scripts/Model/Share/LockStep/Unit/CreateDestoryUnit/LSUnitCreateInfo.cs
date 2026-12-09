@@ -1,5 +1,6 @@
 using Lockstep.Math;
 using MemoryPack;
+using MongoDB.Bson.Serialization.Attributes;
 
 namespace ET
 {
@@ -24,6 +25,12 @@ namespace ET
         //目标位置信息
         [MemoryPackOrder(5)]
         public LVector3 V3TargetPos;
-        
+
+        public override string ToString()
+        {
+            return $"ConfigId:{this.ConfigId} PlayerId:{this.PlayerId} ParentUnitId:{this.ParentUnitId} " +
+                   $"V3Pos:({this.V3Pos.x},{this.V3Pos.y},{this.V3Pos.z}) " +
+                   $"V3TargetPos:({this.V3TargetPos.x},{this.V3TargetPos.y},{this.V3TargetPos.z})";
+        }
     }
 }

@@ -25,7 +25,13 @@ namespace ET
         public static bool InitMap(this AStarPathComponent self, int width, int height,
         IEnumerable<LVector2Int> obstacles)
         {
-            if (self == null || width <= 0 || height <= 0)
+            if (self == null)
+            {
+                Log.Warning("AStarPathComponent: 寻路组件为空，地图初始化失败");
+                return false;
+            }
+
+            if (width <= 0 || height <= 0)
             {
                 Log.Warning($"AStarPathComponent: 地图尺寸非法 {width}x{height}");
                 return false;

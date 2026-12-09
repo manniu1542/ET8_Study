@@ -23,7 +23,8 @@ namespace ET
         /// </summary>
         [MemoryPackIgnore]
         public MapConfig mapConfig;
-    
+
+        public int MapConfigID;
         /// <summary>
         /// 寻路查询接口。（寻路地图的初始化。动态修改节点数据，获取寻路的路径信息,更新动态障碍格子类型）
         /// 实际实现为挂在 MapComponent 上的 AStarPathComponent 子组件。
@@ -42,5 +43,7 @@ namespace ET
                 this._pathFinding = value;
             }
         }
+
+        public long ScrPathFindingID;
     }
 }

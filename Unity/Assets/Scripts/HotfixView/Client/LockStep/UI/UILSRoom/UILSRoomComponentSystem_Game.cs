@@ -44,7 +44,7 @@ namespace ET.Client
             self.FPSText.text = $"FPS：{self.FPS:0}";
 
             LockStepPingComponent ping = self.Room().GetComponent<LockStepPingComponent>();
-            self.RTT = ping == null ? 0 : ping.Ping;
+            self.RTT = ping == null ? 0 : ping.RTT;
             self.RTTText.text = $"延迟：{self.RTT}ms";
         }
         

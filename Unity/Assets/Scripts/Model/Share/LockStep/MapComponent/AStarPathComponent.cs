@@ -11,10 +11,11 @@ namespace ET
     [ComponentOf(typeof(LSMapComponent))]
     public partial class AStarPathComponent : LSEntity, IAwake, IDestroy
     {
+       
         public const int StraightCost = 1000;
         public const int DiagonalCost = 1414;
 
-        public LVector2Int[] NeighborOffsets =
+        public  LVector2Int[] NeighborOffsets =
         {
             new LVector2Int(-1, -1), new LVector2Int(0, -1), new LVector2Int(1, -1),
             new LVector2Int(-1, 0), new LVector2Int(1, 0),

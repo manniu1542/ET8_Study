@@ -33,7 +33,8 @@ namespace ET
             {
                 return;
             }
-
+            
+            LSLog.Debug(self.LSWorld(),"执行输入指令！！");
             var lsworld = self.LSWorld();
             foreach (OneInput one in input.listInput)
             {

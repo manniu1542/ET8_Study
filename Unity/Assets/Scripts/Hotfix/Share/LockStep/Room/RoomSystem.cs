@@ -20,12 +20,13 @@ namespace ET
             //初始 开始时间，初始帧数，
             self.StartTime = startTime;
             self.AuthorityFrame = frame;
-            self.MaxPredictionCount = LSConstValue.DefaultMaxPredictionCount;
+            self.MaxPredictionCount = LSConstValue.PreFrameMaxCount;
             self.PredictionFrame = frame;
             self.Replay.UnitInfos = unitInfos;
             //帧缓存的（运行时缓存，数据快照，比对哈希）
             self.FrameBuffer = new FrameBuffer(frame);
-            //让同步更加平缓的计时器
+            //让同步更加平缓的计时器，默认客户端使用 最短的计时器进行追帧
+         
             self.FixedTimeCounter = new FixedTimeCounter(self.StartTime, 0, LSConstValue.UpdateInterval);
             //初始化同步世界
             LSWorld lsWorld = self.LSWorld;
@@ -42,7 +43,6 @@ namespace ET
                 LSPlayerFactory.Init(lsWorld, unitInfo, i);
                 self.PlayerIds.Add(unitInfo.PlayerId);
             }
-
             // 创建loading界面
             var mapCpt = lsWorld.AddComponent<LSMapComponent, int>(1);
 
@@ -60,7 +60,7 @@ namespace ET
             lsWorld.AddComponentWithId<LSMoveSystemComponent>(LSUpdaterOrlderConst.LSMoveSystemComponent);
             lsWorld.AddComponentWithId<LSCombatSystemComponent>(LSUpdaterOrlderConst.LSCombatSystemComponent);
             lsWorld.AddComponentWithId<LSProjectileSystemComponent>(LSUpdaterOrlderConst.LSProjectileSystemComponent);
-            lsWorld.AddComponentWithId<LSGameStateSystemComponent>(LSUpdaterOrlderConst.LSGameStateSystemComponent);
+            lsWorld.AddComponentWithId<LSGameStateComponent>(LSUpdaterOrlderConst.LSGameStateSystemComponent);
             lsWorld.AddComponentWithId<LSUnitDestroyComponent>(LSUpdaterOrlderConst.LSUnitDestroyComponent);
 
             //初始化玩家所有角色
@@ -194,11 +194,11 @@ namespace ET
             } //低延迟
             else if (RTT > 50)
             {
-                self.MaxPredictionCount = (int)(LSConstValue.DefaultMaxPredictionCount * 0.5f);
+                self.MaxPredictionCount = (int)(LSConstValue.PreFrameMaxCount * 0.5f);
             } //极低延迟
             else
             {
-                self.MaxPredictionCount = LSConstValue.DefaultMaxPredictionCount;
+                self.MaxPredictionCount = LSConstValue.PreFrameMaxCount;
             }
         }
     }

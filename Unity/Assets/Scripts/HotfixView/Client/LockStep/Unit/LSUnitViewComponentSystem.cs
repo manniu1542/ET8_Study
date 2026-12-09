@@ -11,6 +11,7 @@ namespace ET.Client
     {
         protected override async ETTask Run(LSWorld root, UnitEvent_Create args)
         {
+            LSLog.Error(root,"客户端收到创建单位！");
             Room room = root.Parent?.Room();
             LSUnitViewComponent uvcpt = room?.GetComponent<LSUnitViewComponent>();
             if (uvcpt == null)

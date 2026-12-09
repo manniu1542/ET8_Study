@@ -63,6 +63,13 @@ namespace ET
             this.listInput = Array.Empty<OneInput>();
         }
 
+        public static LSInput GetNewInput()
+        {
+            LSInput input = new LSInput();
+            input.Reset();
+            
+            return input;
+        }
         /// <summary>
         /// 追加一条输入：新建数组并整体替换，避免 Add() 原地修改影响其他副本。
         /// </summary>

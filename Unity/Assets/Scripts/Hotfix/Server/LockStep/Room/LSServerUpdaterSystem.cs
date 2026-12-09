@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using DotRecast.Core;
+using Lockstep.Math;
 
 namespace ET.Server
 {
@@ -27,8 +29,24 @@ namespace ET.Server
 
             OneFrameInputs oneFrameInputs = self.GetOneFrameMessage(frame);
             ++room.AuthorityFrame;
+            //伪造输入插入！！
+            if (room.AuthorityFrame == 100 || room.AuthorityFrame == 104)
+            {
+                var tt = LSInput.GetNewInput();
+                tt.Add(new OneInput()
+                {
+                    CommandType = LSCommandType.CreateUnit,
+                    ConfigID = 1,
+                    V3Position = new LVector3(),
+                });
+                foreach (long roomPlayerId in room.PlayerIds)
+                {
+                    oneFrameInputs.Inputs[roomPlayerId] = tt;
+                }
+            }
 
             OneFrameInputs sendInput = OneFrameInputs.Create();
+
             oneFrameInputs.CopyTo(sendInput);
 
             //广播该确定帧的所有玩家输入
@@ -77,9 +95,7 @@ namespace ET.Server
                 // }
                 // else
                 // {
-                LSInput inputTmp = new LSInput();
-                inputTmp.Reset();
-                oneFrameInputs.Inputs[playerId] = inputTmp;
+                oneFrameInputs.Inputs[playerId] = LSInput.GetNewInput();
                 // }
             }
 

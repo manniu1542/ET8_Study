@@ -1,3 +1,4 @@
+
 using Lockstep.Math;
 
 namespace ET.Client
@@ -11,7 +12,7 @@ namespace ET.Client
 
             Room room = root.AddComponentWithId<Room>(sceneInstanceId);
             room.Name = sceneName;
-       
+        
             // 等待表现层订阅的事件完成
             await EventSystem.Instance.PublishAsync(root, new LSSceneChangeStart() { Room = room });
             //发送切换场景完成 （服务端收集到所有玩家都 加载完成发送 Room2C_EnterMap 给客户端）
@@ -22,7 +23,7 @@ namespace ET.Client
             WaitType.Wait_Room2C_Start waitRoom2CStart = await root.GetComponent<ObjectWait>().Wait<WaitType.Wait_Room2C_Start>();
             //客户端构建帧同步世界  （初始化服务端 玩家数据 到客户端的 玩家数据。）
             room.LSWorld = new LSWorld(SceneType.LockStepClient);
-
+            LSLog.Warning( room.LSWorld,$"myID:{room.Root().GetComponent<PlayerComponent>().MyId}");
             //初始化数据层内容。
             room.Init(waitRoom2CStart.Message.PlayerInfo, waitRoom2CStart.Message.StartTime);
             

@@ -1,17 +1,24 @@
+using System;
+using MongoDB.Bson.Serialization.Attributes;
+
 namespace ET
 {
     // FixedTimeCounter 用于固定时间间隔的计时器（例如帧同步中的时间计算）
     public class FixedTimeCounter: Object
     {
         // 起始时间（单位可以是毫秒、微秒等，根据使用场景）
+        [BsonElement]
         private long startTime;
 
         // 起始帧
+        [BsonElement]
         private int startFrame;
 
         // 时间间隔（每帧的固定时间长度）
         public int Interval { get; private set; }
 
+     
+     
         // 构造函数，初始化计时器
         public FixedTimeCounter(long startTime, int startFrame, int interval)
         {

@@ -35,7 +35,6 @@ namespace ET
             this.frameInputs = new List<OneFrameInputs>(capacity);
             this.snapshots = new List<MemoryBuffer>(capacity);
             this.hashs = new List<long>(capacity);
-
             // 预先分配好所有缓冲区，避免运行时GC压力
             for (int i = 0; i < this.snapshots.Capacity; ++i)
             {
@@ -95,6 +94,7 @@ namespace ET
         {
             if (!CheckFrame(frame))
             {
+                
                 throw new Exception($"frame out: {frame}, maxframe: {this.MaxFrame}");
             }
         }

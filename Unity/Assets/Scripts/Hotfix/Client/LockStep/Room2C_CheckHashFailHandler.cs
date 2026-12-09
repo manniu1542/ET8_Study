@@ -23,31 +23,12 @@ namespace ET.Client
                 clientJson = clientWorld.ToJson();
                 Log.Debug($"check hash fail, client: {message.Frame} {clientJson}");
             }
-
-            if (LockStepTrace.Enabled)
-            {
-                long serverHash = message.LSWorldBytes.Hash(0, message.LSWorldBytes.Length);
-                long clientHash = room.FrameBuffer.GetHash(message.Frame);
-                LSClientUpdater updater = room.GetComponent<LSClientUpdater>();
-                LockStepTrace.Log(
-                    LockStepTrace.EvHashFail,
-                    message.Frame,
-                    authorityFrame: room.AuthorityFrame,
-                    predictionFrame: room.PredictionFrame,
-                    equal: false,
-                    detail: "client/server hash mismatch",
-                    inputs: LockStepTrace.InputsJson(room.FrameBuffer.FrameInputs(message.Frame)),
-                    units: LockStepTrace.UnitsJson(room),
-                    worldJson: $"SERVER:\n{serverJson}\nCLIENT:\n{clientJson}",
-                    clientId: updater == null ? null : updater.MyId.ToString(),
-                    clientHash: clientHash,
-                    serverHash: serverHash);
-            }
+            
 
             //TODO: 后续可以添加 回滚逻辑  以服务端的逻辑该帧为基准。
             
             //1.先对比输入是否一致。如果不一致则无需关注  2.可能是 客户端和服务端的快照组件逻辑不一致了 3.可能是 客户端本地数据/逻辑被改了可能开挂
-            Log.Warning($"前后端对比哈希值失败,在{message.Frame}帧,可查看 LockStepTrace 日志中的 HashFail 记录");
+            Log.Warning($"在权威{message.Frame}帧,后端与客户端对比哈希值失败");
 
             await ETTask.CompletedTask;
         }

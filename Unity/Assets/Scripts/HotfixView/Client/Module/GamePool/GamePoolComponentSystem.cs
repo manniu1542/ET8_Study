@@ -18,7 +18,7 @@ namespace ET
         [EntitySystem]
         private static void Destroy(this GamePoolViewComponent self)
         {
-            UnityEngine.Object.Destroy(self.PoolRoot.gameObject);
+            UnityEngine.Object.Destroy(self.PoolRoot);
             self.PoolRoot = null;
             self.ClearAll();
         

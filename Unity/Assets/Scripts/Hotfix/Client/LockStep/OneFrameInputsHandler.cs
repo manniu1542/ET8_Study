@@ -24,7 +24,8 @@ namespace ET.Client
                 {
                     str.AppendLine($"id:{one.Key},输入：{one.Value}\n");
                 }
-                LSLog.Debug(room.LSWorld,str.ToString());
+
+                LSLog.Debug(room.LSWorld, str.ToString());
             }
 
             // 服务端返回的消息比预测的还早，直接采纳服务端这一帧的输入消息 无需对比这个已经是既定的事实了。 后需 需要调整客户端的刷新率 ，
@@ -32,8 +33,10 @@ namespace ET.Client
             {
                 OneFrameInputs authorityFrame = frameBuffer.FrameInputs(room.AuthorityFrame);
                 input.CopyTo(authorityFrame);
-                // room.FixedTimeCounter.ChangeInterval(LSConstValue.MinUpdateInterval,);
-                LSLog.Debug(room.LSWorld,$"服务器权威帧消息—领先客户端逻辑帧了！ 权威帧：{room.AuthorityFrame},客户端逻辑帧：{room.PredictionFrame}");
+
+                //低于 同步的运行对齐帧数丢弃掉,进行日志了
+                if (room.AuthorityFrame >= LSConstValue.RunAlignmentFrames)
+                    LSLog.Debug(room.LSWorld, $"服务器权威帧消息—领先客户端逻辑帧了！ 权威帧：{room.AuthorityFrame},客户端逻辑帧：{room.PredictionFrame}");
             }
             else
             {
@@ -45,30 +48,13 @@ namespace ET.Client
                 // 回滚重新预测的时候，自己的输入不用变化
                 if (input != predictionInput)
                 {
-                    if (LockStepTrace.Enabled)
-                    {
-                        LSClientUpdater updater = room.GetComponent<LSClientUpdater>();
-                        LockStepTrace.Log(LockStepTrace.EvRollback,
-                            room.AuthorityFrame,
-                            authorityFrame: room.AuthorityFrame,
-                            predictionFrame: room.PredictionFrame,
-                            equal: false,
-                            detail: "authority input differs from prediction",
-                            inputs: LockStepTrace.InputsJson(input),
-                            inputsPredicted: LockStepTrace.InputsJson(predictionInput),
-                            units: LockStepTrace.UnitsJson(room),
-                            clientId: updater == null ? null : updater.MyId.ToString(),
-                            rollbackFrom: room.AuthorityFrame,
-                            rollbackTo: room.AuthorityFrame);
-                    }
-
-                    LSLog.Debug(room.LSWorld,$"服务器权威帧消息—客户端预测失败了！\n 预测输入{predictionInput}\n 权威输入{input}");
+                  
+                    LSLog.Debug(room.LSWorld, $"服务器权威帧消息—客户端预测失败了！\n 预测输入{predictionInput}\n 权威输入{input}");
                     //使用权威帧的输入覆盖之前预测的输入
                     input.CopyTo(predictionInput);
-                    // 回滚到frameBuffer.AuthorityFrame
-                    // LSLog.Debug(room.LSWorld,$"roll back start {room.AuthorityFrame}");
+                
                     LSClientHelper.Rollback(room, room.AuthorityFrame);
-                    // LSLog.Debug(room.LSWorld,$"roll back finish {room.PredictionFrame}");
+                    LSLog.Debug(room.LSWorld,$"roll back finish {room.PredictionFrame}");
                 }
                 else // 对比成功
                 {

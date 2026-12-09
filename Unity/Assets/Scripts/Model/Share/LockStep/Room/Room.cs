@@ -26,7 +26,7 @@ namespace ET
         /// <summary>
         /// 最多预测几帧 
         /// </summary>
-        public int MaxPredictionCount { get; set; } =  LSConstValue.DefaultMaxPredictionCount;
+        public int MaxPredictionCount { get; set; } =  LSConstValue.PreFrameMaxCount;
         // 预测帧 （客户端执行的帧）
         public int PredictionFrame { get; set; } = -1;
 

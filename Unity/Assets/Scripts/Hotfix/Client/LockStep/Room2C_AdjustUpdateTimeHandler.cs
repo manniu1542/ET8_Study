@@ -9,7 +9,7 @@ namespace ET.Client
     {
         protected override async ETTask Run(Scene root, Room2C_AdjustUpdateTime message)
         {
-            return;
+          
             // 获取当前房间
             Room room = root.GetComponent<Room>();
 
@@ -32,7 +32,7 @@ namespace ET.Client
             
             // 修改 FixedTimeCounter 的帧间隔
             // 参数：新的间隔 + 当前预测帧（保证调整后时间对齐）
-            room.FixedTimeCounter.ChangeInterval(newInterval, room.PredictionFrame);
+            // room.FixedTimeCounter.ChangeInterval(newInterval, room.PredictionFrame);
 
        
             await ETTask.CompletedTask;

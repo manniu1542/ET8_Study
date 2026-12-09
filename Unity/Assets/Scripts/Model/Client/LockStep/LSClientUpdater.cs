@@ -9,8 +9,9 @@ namespace ET.Client
     [ComponentOf(typeof(Room))]
     public class LSClientUpdater: Entity, IAwake, IUpdate
     {
-        public LSInput Input = new();
-        
+        public LSInput Input;
+
+        public LSInput EmptyInput;
         public long MyId { get; set; }
 
         public long TestTime;

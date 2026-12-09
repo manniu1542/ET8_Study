@@ -10,18 +10,46 @@ namespace ET.Client
         /// <param name="entity"></param>
         public static void RunLSRollbackSystem(Entity entity)
         {
+            if (entity is LSEntity || entity is LSWorld)
+            {
+                LSEntitySystemSingleton.Instance.LSRollback(entity);
+
+                if (entity.ComponentsCount() > 0)
+                {
+                    foreach (var kv in entity.Components)
+                    {
+                        RunLSRollbackSystem(kv.Value);
+                    }
+                }
+
+                if (entity.ChildrenCount() > 0)
+                {
+                    foreach (var kv in entity.Children)
+                    {
+                        RunLSRollbackSystem(kv.Value);
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// 执行回滚 视图的回调方法
+        /// </summary>
+        /// <param name="entity"></param>
+        public static void RunLSViewRollbackSystem(Entity entity)
+        {
             if (entity is LSEntity)
             {
                 return;
             }
-            
+
             LSEntitySystemSingleton.Instance.LSRollback(entity);
-            
+
             if (entity.ComponentsCount() > 0)
             {
                 foreach (var kv in entity.Components)
                 {
-                    RunLSRollbackSystem(kv.Value);
+                    RunLSViewRollbackSystem(kv.Value);
                 }
             }
 
@@ -29,11 +57,11 @@ namespace ET.Client
             {
                 foreach (var kv in entity.Children)
                 {
-                    RunLSRollbackSystem(kv.Value);
+                    RunLSViewRollbackSystem(kv.Value);
                 }
             }
         }
-        
+
         /// <summary>
         /// 客户端端回滚到指定帧
         /// </summary>
@@ -43,15 +71,15 @@ namespace ET.Client
         {
             room.LSWorld.Dispose();
             FrameBuffer frameBuffer = room.FrameBuffer;
-            
+
             // 回滚到指定的帧快照中 
             room.LSWorld = room.GetLSWorld(SceneType.LockStepClient, frame);
+            RunLSRollbackSystem(room.LSWorld);
             OneFrameInputs authorityFrameInput = frameBuffer.FrameInputs(frame);
             // 执行AuthorityFrame
             room.Update(authorityFrameInput);
             room.SendHash(frame, "rollback");
 
-            
             // 重新执行预测的帧
             for (int i = room.AuthorityFrame + 1; i <= room.PredictionFrame; ++i)
             {
@@ -59,12 +87,13 @@ namespace ET.Client
                 //TODO:重新预测： 基于不同步的时候其他玩家输入。后续预测他继续输入这些不同步的输入，但是要做个处理 回滚的最大次数。超过该次数。就降低客户端的刷新间隔，获取服务器更多的权威帧。
                 //目前是预测帧使用其他玩家权威帧的继续输入，可能会减少回滚。  本地玩家依然采用之前输入的帧,其他玩家暂时不用上一帧的输入
                 // LSClientHelper.CopyOtherInputsTo(room, authorityFrameInput, oneFrameInputs); 
-                
+
                 room.Update(oneFrameInputs);
             }
-            
-            RunLSRollbackSystem(room);
+
+            RunLSViewRollbackSystem(room);
         }
+
         /// <summary>
         /// 发送某一帧的hash去跟服务端的hash对比。这样就知道那些 输入的不对了。方便做复盘。
         /// 同时作为"权威帧最终落地"的统一埋点：只有 frame &lt;= AuthorityFrame 才会走到这里。
@@ -78,13 +107,13 @@ namespace ET.Client
             {
                 return;
             }
+
             long hash = self.FrameBuffer.GetHash(frame);
 
             if (LockStepTrace.Enabled)
             {
                 LSClientUpdater updater = self.GetComponent<LSClientUpdater>();
-                LockStepTrace.Log(
-                    LockStepTrace.EvAuthorityApplied,
+                LockStepTrace.Log(LockStepTrace.EvAuthorityApplied,
                     frame,
                     hash: hash,
                     authorityFrame: self.AuthorityFrame,
@@ -100,7 +129,7 @@ namespace ET.Client
             c2RoomCheckHash.Hash = hash;
             self.Root().GetComponent<ClientSenderComponent>().Send(c2RoomCheckHash);
         }
-        
+
         // 重新调整预测消息，只需要调整其他玩家的输入
         public static void CopyOtherInputsTo(Room room, OneFrameInputs from, OneFrameInputs to)
         {
@@ -111,6 +140,7 @@ namespace ET.Client
                 {
                     continue;
                 }
+
                 to.Inputs[kv.Key] = kv.Value;
             }
         }
@@ -121,12 +151,12 @@ namespace ET.Client
             {
                 return;
             }
-            
+
             Log.Debug($"save replay: {path} frame: {room.Replay.FrameInputs.Count}");
             byte[] bytes = MemoryPackHelper.Serialize(room.Replay);
             File.WriteAllBytes(path, bytes);
         }
-        
+
         public static void JumpReplay(Room room, int frame)
         {
             if (!room.IsReplay)
@@ -138,7 +168,7 @@ namespace ET.Client
             {
                 frame = room.Replay.FrameInputs.Count - 1;
             }
-            
+
             int snapshotIndex = frame / LSConstValue.SaveLSWorldFrameCount;
             Log.Debug($"jump replay start {room.AuthorityFrame} {frame} {snapshotIndex}");
             if (snapshotIndex != room.AuthorityFrame / LSConstValue.SaveLSWorldFrameCount || frame < room.AuthorityFrame)
@@ -146,12 +176,12 @@ namespace ET.Client
                 room.LSWorld.Dispose();
                 // 回滚
                 byte[] memoryBuffer = room.Replay.Snapshots[snapshotIndex];
-                LSWorld lsWorld = MemoryPackHelper.Deserialize(typeof (LSWorld), memoryBuffer, 0, memoryBuffer.Length) as LSWorld;
+                LSWorld lsWorld = MemoryPackHelper.Deserialize(typeof(LSWorld), memoryBuffer, 0, memoryBuffer.Length) as LSWorld;
                 room.LSWorld = lsWorld;
                 room.AuthorityFrame = snapshotIndex * LSConstValue.SaveLSWorldFrameCount;
                 RunLSRollbackSystem(room);
             }
-            
+
             room.FixedTimeCounter.Reset(TimeInfo.Instance.ServerFrameTime() - frame * LSConstValue.UpdateInterval, 0);
 
             Log.Debug($"jump replay finish {frame}");

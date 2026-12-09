@@ -1,6 +1,7 @@
 namespace ET
 {
-    public static class LSConstValue
+    public static class 
+            LSConstValue
     {
         public const bool IsDebugLS = true;
 
@@ -9,10 +10,7 @@ namespace ET
         /// </summary>
         public const int MatchCount = 1;
 
-        /// <summary>
-        /// 最大领先帧数 调整更新间隔使用
-        /// </summary>
-        public const int MaxAheadOfFrameCount = 10;
+   
 
         /// <summary>
         /// 更新间隔 毫秒
@@ -40,15 +38,11 @@ namespace ET
         public const int SaveLSWorldFrameCount = 60 * FrameCountPerSecond;
 
         /// <summary>
-        /// 默认最多预测帧   格斗类2帧， 多人在线的话就 5-8帧
+        /// 默认最多预测帧   格斗类2帧， 多人在线的话就 5-8帧  ,服务端丢弃超前帧数量
         /// </summary>
-        public const int DefaultMaxPredictionCount = 5;
+        public const int PreFrameMaxCount = 5;
 
-        /// <summary>
-        /// 服务端丢弃超前帧数量
-        /// </summary>
-        public const int DroppedAheadFrameCount = DefaultMaxPredictionCount * 2;
-
+      
         /// <summary>
         /// 环形快照初始容量 ，   实际使用的数量是（FrameBufferFrameSize-FrameBufferClearRemainSign）环形存储循环        
         /// </summary>
@@ -60,20 +54,9 @@ namespace ET
         public const int FrameBufferClearRemainSign = 3;
 
         /// <summary>
-        /// 客户端输入的最小提前量（毫秒）：预测帧至少比服务端的帧计划提前一帧推进，
-        /// 否则本帧输入到达服务端时该帧已经成为权威帧，会被当作空输入处理。
+        /// 运行对齐帧数 （目的 前面多少帧 进行调节 预测帧超过 权威帧）   
         /// </summary>
-        public const int MinInputAdvanceTime = UpdateInterval;
-
-        /// <summary>
-        /// 输入提前量的抖动余量（毫秒），叠加在单向延迟之上
-        /// </summary>
-        public const int InputAdvanceMarginTime = 20;
-
-        /// <summary>
-        /// 运行对齐帧数  帧同步开始先对其帧数(客户端不输入具体内容，就不会导致回滚问题，先稳定运行一定时间)， 对齐帧数后开始正常帧同步
-        /// </summary>
-        public const int RunAlignmentFrames = 64;
+        public const int RunAlignmentFrames = FrameCountPerSecond*3; //调节3秒 ，每秒都会产生一个 ping的进行延迟RTT调节
         
         /// <summary>
         /// 单次追帧循环次数30

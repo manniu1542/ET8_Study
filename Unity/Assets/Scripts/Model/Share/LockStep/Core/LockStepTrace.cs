@@ -110,7 +110,6 @@ namespace ET
             get
             {
                 return false;
-                lock (LockObj) return enabled;
             }
         }
 

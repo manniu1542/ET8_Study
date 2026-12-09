@@ -3,15 +3,12 @@ using Lockstep.Math;
 
 namespace ET
 {
-    
     [Event(SceneType.LockStepClient | SceneType.LockStepServer)]
     [FriendOfAttribute(typeof(ET.LSMapComponent))]
     public class LSMapComponentUnitEvent_Create : AEvent<LSWorld, UnitEvent_Create>
     {
         protected override async ETTask Run(LSWorld root, UnitEvent_Create args)
         {
-
-
             var scr = root.GetComponent<LSMapComponent>();
             if (args.type == LSUnitType.Build)
             {
@@ -21,6 +18,7 @@ namespace ET
             await ETTask.CompletedTask;
         }
     }
+
     [FriendOf(typeof(LSMapComponent))]
     [FriendOf(typeof(AStarPathComponent))]
     [EntitySystemOf(typeof(LSMapComponent))]
@@ -30,14 +28,23 @@ namespace ET
         [EntitySystem]
         private static void Awake(this LSMapComponent self, int mapID)
         {
-       
-            self.mapConfig = MapConfigCategory.Instance.Get(mapID);
-
+            self.MapConfigID = mapID;
             self.hsDynamicBlocked = new HashSet<LVector2Int>();
+      
             self.pathFinding = self.AddComponent<AStarPathComponent>();
+            self.ScrPathFindingID = self.pathFinding.Id;
+            self.InitMapData();
+        }
 
+        public static void InitMapData(this LSMapComponent self)
+        {
+            self.mapConfig = MapConfigCategory.Instance.Get(self.MapConfigID);
+
+          
             self.InitMap();
         }
+
+  
 
         [EntitySystem]
         private static void Destroy(this LSMapComponent self)
@@ -47,14 +54,16 @@ namespace ET
             self.hsStaticBlocked.Clear();
         }
 
-        [LSEntitySystem]
+        [LSEntitySystem]   //只重置数据；寻路组件是纯缓存，不参与快照，可在此重建
         private static void LSRollback(this ET.LSMapComponent self)
         {
-            using var list = ListComponent<LVector2Int>.Create();
-            list.AddRange(self.hsStaticBlocked);
-            list.AddRange(self.hsDynamicBlocked);
-
-            self.pathFinding.UpdateAllObstacle(list);
+            LSLog.Error(self.LSWorld(),"进行map的快照还原了！");
+            
+            self.RemoveComponent<AStarPathComponent>();
+            self.pathFinding = self.AddComponentWithId<AStarPathComponent>( self.ScrPathFindingID);
+            
+            self.InitMapData();
+            
         }
 
         //初始化地图组件。
@@ -67,9 +76,12 @@ namespace ET
             }
 
             self.GetStaticObstacles(self.mapConfig);
-            self.pathFinding.InitMap(self.mapConfig.Width,
-                self.mapConfig.Height,
-                self.hsStaticBlocked);
+            
+            using var list = ListComponent<LVector2Int>.Create();
+            list.AddRange(self.hsStaticBlocked);
+            list.AddRange(self.hsDynamicBlocked);
+            
+            self.pathFinding.InitMap(self.mapConfig.Width, self.mapConfig.Height, list);
         }
 
         //初始化地图上的玩家 信息。建立基地，并建立初始小兵
@@ -202,6 +214,7 @@ namespace ET
 
             if (self.mapConfig == null) return false;
 
+         
             AStarPathComponent pathFinding = self.pathFinding;
             if (!pathFinding.IsInitialized)
             {
