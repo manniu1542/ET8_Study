@@ -4,13 +4,22 @@ using Lockstep.Math;
 
 namespace ET
 {
-    
+ 
     public struct LSPlayerResChanged
     {
         public long PlayerId;
         public int ResourcesCount;
     }
-    
+
+    public struct LSWarnTip
+    {
+        public string Text;
+    }
+    public struct LSBuildResAdd
+    {
+        public long unitId;
+        public int addResCount;
+    }
     public struct UnitEvent_Create
     {
         public long playerId;

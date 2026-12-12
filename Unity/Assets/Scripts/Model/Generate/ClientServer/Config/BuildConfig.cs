@@ -61,10 +61,10 @@ namespace ET
 	{
 		/// <summary>主键</summary>
 		public int Id { get; set; }
-		/// <summary>资源名</summary>
-		public string Res { get; set; }
 		/// <summary>位置大小x</summary>
 		public int scaleX { get; set; }
+		/// <summary>位置大小Y</summary>
+		public int scaleY { get; set; }
 		/// <summary>位置大小z</summary>
 		public int scaleZ { get; set; }
 		/// <summary>血量</summary>
@@ -73,11 +73,11 @@ namespace ET
 		public int CreateValue { get; set; }
 		/// <summary>生成单位</summary>
 		public int SpawnerUnit { get; set; }
-		/// <summary>生成单位间隔</summary>
+		/// <summary>生成单位帧间隔</summary>
 		public int SpawnerInterval { get; set; }
 		/// <summary>每次生成资源数量</summary>
 		public int ResCreaterCount { get; set; }
-		/// <summary>刷新资源间隔</summary>
+		/// <summary>刷新资源间隔帧的数量</summary>
 		public int ResInterval { get; set; }
 
 	}

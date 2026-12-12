@@ -61,7 +61,16 @@ namespace ET
             return false;
 
         }
+        public static void AddRes(this LSPlayer self, int count)
+        {
+           
+           
+                self.ResourcesCount += count;
+                self.PublishResChanged();
+            
 
+
+        }
         public static void PublishResChanged(this LSPlayer self)
         {
            

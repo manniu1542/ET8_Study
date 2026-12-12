@@ -228,19 +228,52 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 3
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 1470866698345252040, guid: 81332d26b09ab034f96d97deacce9e04, type: 3}
-    - {fileID: 7831583154025975438, guid: 81332d26b09ab034f96d97deacce9e04, type: 3}
-    - {fileID: 5520409511420155436, guid: 81332d26b09ab034f96d97deacce9e04, type: 3}
-    - {fileID: 3775145770640263154, guid: 81332d26b09ab034f96d97deacce9e04, type: 3}
-    - {fileID: 5323279387871671229, guid: 81332d26b09ab034f96d97deacce9e04, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4811061436784661278, guid: 81332d26b09ab034f96d97deacce9e04,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6928534333680655207}
   m_SourcePrefab: {fileID: 100100000, guid: 81332d26b09ab034f96d97deacce9e04, type: 3}
+--- !u!114 &4462482749698104493 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1470866698345252040, guid: 81332d26b09ab034f96d97deacce9e04,
+    type: 3}
+  m_PrefabInstance: {fileID: 2991653572816558181}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7728229668656188283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41a811ce43f4fcb4da0ee89f54609532, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &4640864729075942691 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7630176334004903238, guid: 81332d26b09ab034f96d97deacce9e04,
     type: 3}
   m_PrefabInstance: {fileID: 2991653572816558181}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &7728229668656188283 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4811061436784661278, guid: 81332d26b09ab034f96d97deacce9e04,
+    type: 3}
+  m_PrefabInstance: {fileID: 2991653572816558181}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6928534333680655207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7728229668656188283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e7bfc3fd6eed54fa43825423670dfc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  entityId: 0
+  faction: 0
+  kind: 0
+  health: {fileID: 4462482749698104493}

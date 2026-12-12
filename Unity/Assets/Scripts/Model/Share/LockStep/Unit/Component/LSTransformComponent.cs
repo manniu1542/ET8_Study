@@ -12,6 +12,8 @@ namespace ET
         public LVector3 Position { get; set; }
 
         public LQuaternion Rotation { get; set; }
+
+        public LFloat HeightHalf { get; set; }
     
         [MemoryPackIgnore]
         [BsonIgnore]

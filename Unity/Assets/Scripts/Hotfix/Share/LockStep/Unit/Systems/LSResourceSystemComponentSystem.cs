@@ -1,10 +1,10 @@
 namespace ET
 {
     [FriendOf(typeof(LSUnitComponent))]
-    [FriendOf(typeof(LSResourceGenComponent))]
+    [FriendOf(typeof(LSResGeneratorComponent))]
     [EntitySystemOf(typeof(LSResourceSystemComponent))]
     [LSEntitySystemOf(typeof(LSResourceSystemComponent))]
-    public static partial class LSResourceSystem
+    public static partial class LSResourceSystemComponentSystem
     {
         [EntitySystem]
         private static void Awake(this LSResourceSystemComponent self)
@@ -25,11 +25,11 @@ namespace ET
             foreach (long id in unitComponent.Children.Keys)
             {
                 LSUnit building = unitComponent.GetChild<LSUnit>(id);
-                if (building == null)
+                if (building == null&&building.IsDead)
                 {
                     continue;
                 }
-                LSResourceGenComponent gen = building.GetComponent<LSResourceGenComponent>();
+                LSResGeneratorComponent gen = building.GetComponent<LSResGeneratorComponent>();
                 if (gen == null || gen.IntervalFrame <= 0)
                 {
                     continue;
@@ -45,8 +45,14 @@ namespace ET
                 LSPlayer owner = playerComponent.GetChild<LSPlayer>(building.PlayerId);
                 if (owner != null)
                 {
-                    owner.ResourcesCount += gen.AmountPerInterval;
-                    owner.PublishResChanged();
+                    owner.AddRes(gen.AmountPerInterval);
+                    
+                    Room room = self.LSWorld().Parent.IScene as Room;
+                    EventSystem.Instance.Publish(room, new LSBuildResAdd()
+                    {
+                        unitId = building.Id,
+                        addResCount = gen.AmountPerInterval,
+                    });
                 }
             }
         }

@@ -3,20 +3,21 @@ using UnityEngine;
 
 namespace ET.Client
 {
+    [LSUnitComponentView("Move")]
+    public class LSMoveViewComponentViewCreator : ALSUnitComponentViewCreator<LSMoveViewComponent>
+    {
+        public override LSMoveViewComponent CreateComponent(LSUnitView view)
+        {
+            return view.AddComponent<LSMoveViewComponent, Transform>(view.Transform);
+        }
+    }
     [EntitySystemOf(typeof(LSMoveViewComponent))]
     [LSEntitySystemOf(typeof(LSMoveViewComponent))]
     [FriendOf(typeof(LSMoveViewComponent))]
     [FriendOf(typeof(LSUnitView))]
     public static partial class LSMoveViewComponentSystem
     {
-        [LSUnitComponentView("Move")]
-        public class LSMoveViewComponentViewCreator : ALSUnitComponentViewCreator<LSMoveViewComponent>
-        {
-            public override LSMoveViewComponent CreateComponent(LSUnitView view)
-            {
-                return view.AddComponent<LSMoveViewComponent, Transform>(view.Transform);
-            }
-        }
+        
 
         [EntitySystem]
         private static void Awake(this LSMoveViewComponent self, Transform transform)

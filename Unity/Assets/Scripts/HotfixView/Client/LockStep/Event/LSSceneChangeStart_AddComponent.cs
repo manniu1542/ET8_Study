@@ -23,7 +23,7 @@ namespace ET.Client
             // 加载场景资源
             await resourcesLoaderComponent.LoadSceneAsync($"Assets/Bundles/Scenes/{room.Name}.unity", LoadSceneMode.Single);
             //组件依赖于这个场景的 
-            var mapGlobalComponent = room.AddComponent<BSceneRegistryViewComponent>();
+           room.AddComponent<BSceneRegistryViewComponent>();
             
             //预加载 需要的 资源对象
             string[] prefabNames =
@@ -32,11 +32,11 @@ namespace ET.Client
                 "BuildingPreview",
                 "BuildingsDisplay",
                 "CountDownCanvas",
-                "MeleeUnitSpawner",
-                "RangedUnitSpawner",
+                "NMeleeUnitSpawner",
+                "NRangedUnitSpawner",
                 "ResourceDisplay",
-                "ResourceGenerator",
-                "UnitBase",
+                "NResourceGenerator",
+                "NUnitBase",
                 "UnitSpawner",
                 "Ground",
                 "Wall",

@@ -26,7 +26,7 @@ namespace ET
             //帧缓存的（运行时缓存，数据快照，比对哈希）
             self.FrameBuffer = new FrameBuffer(frame);
             //让同步更加平缓的计时器，默认客户端使用 最短的计时器进行追帧
-         
+
             self.FixedTimeCounter = new FixedTimeCounter(self.StartTime, 0, LSConstValue.UpdateInterval);
             //初始化同步世界
             LSWorld lsWorld = self.LSWorld;
@@ -43,6 +43,7 @@ namespace ET
                 LSPlayerFactory.Init(lsWorld, unitInfo, i);
                 self.PlayerIds.Add(unitInfo.PlayerId);
             }
+
             // 创建loading界面
             var mapCpt = lsWorld.AddComponent<LSMapComponent, int>(1);
 
@@ -71,7 +72,7 @@ namespace ET
                 {
                     ConfigId = 1,
                     PlayerId = unitInfo.PlayerId,
-                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[i], 1L, mapCpt.mapConfig.PlayerInitPos[i + 1]),
+                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[i], 0L,mapCpt.mapConfig.PlayerInitPos[i + 1]),
                 }, true);
             }
         }

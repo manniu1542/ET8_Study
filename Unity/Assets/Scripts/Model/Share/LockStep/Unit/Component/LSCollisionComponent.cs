@@ -26,6 +26,7 @@ namespace ET
         // public LVector3 Local;
         // ///<summary>类型</summary>
         // public int Type;
+        
         ///<summary>包裹器</summary>
         [MemoryPackIgnore]
         public Sphere BoundSphere { get; set; }

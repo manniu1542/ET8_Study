@@ -26,8 +26,9 @@ namespace ET
                 cpt.IsStatic = true;
                 cpt.IsTriggerCB = false;
                 OBB obb = new OBB();
-                obb.c = cpt.LsTransform.Position;
-                LVector3 scale =  new LVector3(config.scaleX,config.Id==1?2L: 1L, config.scaleZ) ;
+                
+                obb.c = cpt.LsTransform.GetCenter();
+                LVector3 scale =  new LVector3(config.scaleX,config.scaleY, config.scaleZ) ;
                 obb.e = scale * new LFloat(string.Empty, 500);
                 obb.u = new LAxis3D(cpt.LsTransform.right, cpt.LsTransform.up, cpt.LsTransform.forward);
                 cpt.Collider = obb;
@@ -39,7 +40,7 @@ namespace ET
                 cpt.IsStatic = false;
                 cpt.IsTriggerCB = false;
                 OBB obb = new OBB();
-                obb.c = cpt.LsTransform.Position;
+                obb.c = cpt.LsTransform.GetCenter();
                 LVector3 scale = LVector3.one;
                 obb.e = scale * new LFloat(string.Empty, 500);
                 obb.u = new LAxis3D(cpt.LsTransform.right, cpt.LsTransform.up, cpt.LsTransform.forward);
@@ -52,7 +53,7 @@ namespace ET
                 cpt.IsStatic = false;
                 cpt.IsTriggerCB = true;
                 Sphere sphere = new Sphere();
-                sphere.c =  cpt.LsTransform.Position;
+                sphere.c =  cpt.LsTransform.GetCenter();
                 sphere.r = new LFloat(string.Empty, 500);
                 cpt.Collider = sphere;
                 cpt.BoundSphere = sphere;
@@ -80,7 +81,7 @@ namespace ET
         {
             if (!self.IsStatic)
             {
-                LVector3 v = self.LsTransform.Position;
+                LVector3 v = self.LsTransform.GetCenter();
 
                 self.BoundSphere.c = v;
                 self.Collider.UpdatePosition(v);

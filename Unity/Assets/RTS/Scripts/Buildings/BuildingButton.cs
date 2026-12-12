@@ -88,6 +88,7 @@ public class BuildingButton : MonoBehaviour
         if (buildingRendererInstance != null && LocalPlayer.Instance != null)
         {
             bool valid = LocalPlayer.Instance.CanPlaceBuilding(buildingCollider, point);
+           
             buildingRendererInstance.material.SetColor("_Color", valid ? Color.green : Color.red);
         }
     }

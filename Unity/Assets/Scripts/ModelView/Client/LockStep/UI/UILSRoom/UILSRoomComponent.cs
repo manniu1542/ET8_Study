@@ -5,7 +5,7 @@ using UnityEngine.UI;
 namespace ET.Client
 {
     [ComponentOf(typeof(UI))]
-    public class UILSRoomComponent: Entity, IAwake, IUpdate
+    public class UILSRoomComponent: Entity, IAwake, IUpdate,IDestroy
     {
         public Button saveReplay;
         public InputField saveName;
@@ -27,10 +27,20 @@ namespace ET.Client
         public Button ResourceGeneratorBuildingButton;
         public Button MeleeSpawnerBuildingButton;
         public Button RangedSpawnerBuildingButton;
+        public GameObject WarnTip;
         public float FPSUpdateInterval = 1F;
         public double FPSLastInterval;
         public int FPSFrames;
         public float FPS;
         public long RTT;
+        
+        /// <summary>
+        /// 当前点击预展现的物体
+        /// </summary>
+        public GameObject CurClickBuildingPreview;
+        public Renderer CurClickBuildingPreviewRenderer;
+        public LayerMask CurClickBuildingGroundMask = 1 << 8;
+        public BuildConfig CurBuildConfig;
+      
     }
 }

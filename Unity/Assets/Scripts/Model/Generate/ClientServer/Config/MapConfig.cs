@@ -69,9 +69,9 @@ namespace ET
 		public int Height { get; set; }
 		/// <summary>格子大小</summary>
 		public int CellSize { get; set; }
-		/// <summary>原点X</summary>
+		/// <summary>世界坐标到格子坐标系的X向量</summary>
 		public int OriginX { get; set; }
-		/// <summary>原点Z</summary>
+		/// <summary>世界坐标到格子坐标系的Y向量</summary>
 		public int OriginZ { get; set; }
 		/// <summary>障碍数量</summary>
 		public int ObstacleCount { get; set; }

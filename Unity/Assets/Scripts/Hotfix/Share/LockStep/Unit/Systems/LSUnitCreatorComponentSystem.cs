@@ -85,6 +85,10 @@ namespace ET
             if (type == LSUnitType.Build && !lsMapComponent.IsCreateBuild(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId))
             {
                 LSLog.Debug(world,$"格子有物体，不能创建物体！{unitCreateInfo}");
+                EventSystem.Instance.Publish(world.Parent.Room(), new LSWarnTip()
+                {
+                    Text = "该位置不能建造！"
+                });
                 return;
             }
 
@@ -110,6 +114,10 @@ namespace ET
                 if (!lsPlayer.CostRes(cost))
                 {
                     Log.Debug($"资源不足，不能创建单位: ConfigId={unitCreateInfo.ConfigId}, Cost={cost}");
+                    EventSystem.Instance.Publish(world.Parent.Room(), new LSWarnTip()
+                    {
+                        Text = "资源不足！"
+                    });
                     return;
                 }
             }

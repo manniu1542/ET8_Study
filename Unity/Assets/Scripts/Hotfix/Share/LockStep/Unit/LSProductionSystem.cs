@@ -4,7 +4,7 @@ using Lockstep.Math;
 namespace ET
 {
     [FriendOf(typeof(LSUnitComponent))]
-    [FriendOf(typeof(LSProductionComponent))]
+    [FriendOf(typeof(LSSpawnerUnitComponent))]
     [EntitySystemOf(typeof(LSProductionSystemComponent))]
     [LSEntitySystemOf(typeof(LSProductionSystemComponent))]
     public static partial class LSProductionSystem
@@ -33,22 +33,22 @@ namespace ET
                 {
                     continue;
                 }
-                LSProductionComponent production = building.GetComponent<LSProductionComponent>();
-                if (production == null || production.QueueCount <= 0 || production.ProduceIntervalFrame <= 0)
+                LSSpawnerUnitComponent spawner = building.GetComponent<LSSpawnerUnitComponent>();
+                if (spawner == null || spawner.QueueCount <= 0 || spawner.SpawnIntervalFrame <= 0)
                 {
                     continue;
                 }
 
-                ++production.TimerFrame;
-                if (production.TimerFrame < production.ProduceIntervalFrame)
+                ++spawner.TimerFrame;
+                if (spawner.TimerFrame < spawner.SpawnIntervalFrame)
                 {
                     continue;
                 }
 
-                production.TimerFrame = 0;
-                --production.QueueCount;
+                spawner.TimerFrame = 0;
+                --spawner.QueueCount;
 
-                int configId = LSUnitConfigId.FromProduceConfigId(production.ProduceConfigId);
+                int configId = spawner.SpawnUnitConfigId;
 
                 LVector3 spawnPos = building.GetComponent<LSTransformComponent>().Position
                                     + new LVector3(new LFloat(2), LFloat.zero, LFloat.zero);

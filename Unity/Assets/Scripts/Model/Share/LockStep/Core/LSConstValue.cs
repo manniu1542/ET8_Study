@@ -1,9 +1,8 @@
 namespace ET
 {
-    public static class 
-            LSConstValue
+    public static class LSConstValue
     {
-        public const bool IsDebugLS = true;
+        public const bool IsDebugLS = false;
 
         /// <summary>
         /// 匹配的人数

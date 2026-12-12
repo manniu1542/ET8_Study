@@ -11,12 +11,14 @@ namespace ET.Client
         private static void Awake(this LSUnitView self, LSUnit unit)
         {
             GameObject go = self.Room().GetComponent<GamePoolViewComponent>().CreateNewObject(unit.Config.Res);
-
+            self.scrRC = go.GetComponent<ReferenceCollector>();
             self.GameObject = go;
             self.Transform = go.transform;
+
             self.Transform.position = unit.GetComponent<LSTransformComponent>().Position.ToVector3();
+
             self.Transform.rotation = unit.GetComponent<LSTransformComponent>().Rotation.ToQuaternion();
-      
+
             self.Unit = unit;
             self.Config = unit.Config;
             self.playerId = unit.PlayerId;

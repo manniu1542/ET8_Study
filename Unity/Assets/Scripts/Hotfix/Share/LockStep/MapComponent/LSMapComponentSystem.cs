@@ -30,7 +30,7 @@ namespace ET
         {
             self.MapConfigID = mapID;
             self.hsDynamicBlocked = new HashSet<LVector2Int>();
-      
+
             self.pathFinding = self.AddComponent<AStarPathComponent>();
             self.ScrPathFindingID = self.pathFinding.Id;
             self.InitMapData();
@@ -40,11 +40,8 @@ namespace ET
         {
             self.mapConfig = MapConfigCategory.Instance.Get(self.MapConfigID);
 
-          
             self.InitMap();
         }
-
-  
 
         [EntitySystem]
         private static void Destroy(this LSMapComponent self)
@@ -54,16 +51,15 @@ namespace ET
             self.hsStaticBlocked.Clear();
         }
 
-        [LSEntitySystem]   //只重置数据；寻路组件是纯缓存，不参与快照，可在此重建
+        [LSEntitySystem] //只重置数据；寻路组件是纯缓存，不参与快照，可在此重建
         private static void LSRollback(this ET.LSMapComponent self)
         {
-            LSLog.Error(self.LSWorld(),"进行map的快照还原了！");
-            
+            LSLog.Error(self.LSWorld(), "进行map的快照还原了！");
+
             self.RemoveComponent<AStarPathComponent>();
-            self.pathFinding = self.AddComponentWithId<AStarPathComponent>( self.ScrPathFindingID);
-            
+            self.pathFinding = self.AddComponentWithId<AStarPathComponent>(self.ScrPathFindingID);
+
             self.InitMapData();
-            
         }
 
         //初始化地图组件。
@@ -76,11 +72,11 @@ namespace ET
             }
 
             self.GetStaticObstacles(self.mapConfig);
-            
+
             using var list = ListComponent<LVector2Int>.Create();
             list.AddRange(self.hsStaticBlocked);
             list.AddRange(self.hsDynamicBlocked);
-            
+
             self.pathFinding.InitMap(self.mapConfig.Width, self.mapConfig.Height, list);
         }
 
@@ -91,9 +87,9 @@ namespace ET
 
         /// <summary>
         /// 计算建筑占地格子。
-        /// 约定 BuildConfig.scaleX 为行数、scaleZ 为列数，单位都是格子数。
-        /// 点击格作为占地的右下角，行列都向更小的格子索引扩展：
-        /// 例如 2 行 1 列、点击在 (行3,列3)，则占用 (行2,列3) 与 (行3,列3)。
+        /// BuildConfig.scaleX 为横向(x轴)格子数，scaleZ 为纵向(z轴)格子数。
+        /// clickGroundPos 是建筑中心点，占地以该点所在格子为中心向两侧扩展。
+        /// 偶数格时中心落在两个格子交界，取左侧/下侧格子作为中心格。
         /// LVector2Int 中 x 为列、y 为行，与 WorldToCell 保持一致。
         /// </summary>
         public static void GetBuildCells(this LSMapComponent self, LVector3 clickGroundPos, int buildID, List<LVector2Int> cells)
@@ -113,21 +109,25 @@ namespace ET
                 return;
 
             BuildConfig buildConfig = BuildConfigCategory.Instance.Get(buildID);
-            int rowCount = buildConfig.scaleX > 0 ? buildConfig.scaleX : 1;
-            int colCount = buildConfig.scaleZ > 0 ? buildConfig.scaleZ : 1;
+            int colCount = buildConfig.scaleX > 0 ? buildConfig.scaleX : 1;
+            int rowCount = buildConfig.scaleZ > 0 ? buildConfig.scaleZ : 1;
 
-            LVector2Int clickCell = self.WorldToCell(clickGroundPos);
-            int minCol = clickCell.x - (colCount - 1);
-            int minRow = clickCell.y - (rowCount - 1);
+            LVector2Int centerCell = self.WorldToCell(clickGroundPos);
+            int minCol = centerCell.x - colCount / 2;
+            int minRow = centerCell.y - rowCount / 2;
+            int maxCol = minCol + colCount - 1;
+            int maxRow = minRow + rowCount - 1;
 
-            for (int col = minCol; col <= clickCell.x; col++)
+            for (int col = minCol; col <= maxCol; col++)
             {
-                for (int row = minRow; row <= clickCell.y; row++)
+                for (int row = minRow; row <= maxRow; row++)
                 {
                     cells.Add(new LVector2Int(col, row));
                 }
             }
         }
+
+     
 
         /// <summary>
         /// 检测建筑占地的所有格子是否可用。非建筑单位不做占位校验。
@@ -214,7 +214,6 @@ namespace ET
 
             if (self.mapConfig == null) return false;
 
-         
             AStarPathComponent pathFinding = self.pathFinding;
             if (!pathFinding.IsInitialized)
             {
@@ -237,17 +236,32 @@ namespace ET
             return true;
         }
 
+        /// <summary>
+        /// 世界坐标属于那个格子， 世界坐标转为 格子坐标系，再转为具体格子
+        /// </summary>
+        /// <param name="self"></param>
+        /// <param name="worldPosition"></param>
+        /// <returns></returns>
         public static LVector2Int WorldToCell(this LSMapComponent self, LVector3 worldPosition)
         {
             MapConfig config = self.mapConfig;
             int cellSize = config != null && config.CellSize > 0 ? config.CellSize : 1;
             int originX = config != null ? config.OriginX : 0;
             int originZ = config != null ? config.OriginZ : 0;
-
-            return new LVector2Int(LMath.FloorToInt((worldPosition.x - new LFloat(originX)) / new LFloat(cellSize)),
-                LMath.FloorToInt((worldPosition.z - new LFloat(originZ)) / new LFloat(cellSize)));
+            //格子坐标系坐标
+            LFloat GridX = (worldPosition.x - new LFloat(originX)) / new LFloat(cellSize);
+            LFloat GridY = (worldPosition.z - new LFloat(originZ)) / new LFloat(cellSize);
+            //刚好格子大小为1.舍弃掉小数就是 所在的格子。
+            return new LVector2Int(LMath.FloorToInt(GridX), LMath.FloorToInt(GridY));
         }
 
+        /// <summary>
+        /// 把改格子的中心点位置的世界坐标返回
+        /// </summary>
+        /// <param name="self"></param>
+        /// <param name="cell"></param>
+        /// <param name="y"></param>
+        /// <returns></returns>
         public static LVector3 CellToWorld(this LSMapComponent self, LVector2Int cell, LFloat y = default)
         {
             MapConfig config = self.mapConfig;
@@ -256,9 +270,11 @@ namespace ET
             int originZ = config != null ? config.OriginZ : 0;
             LFloat halfCell = LFloat.half * new LFloat(cellSize);
 
-            return new LVector3(new LFloat(originX) + new LFloat(cell.x) * new LFloat(cellSize) + halfCell,
-                y,
-                new LFloat(originZ) + new LFloat(cell.y) * new LFloat(cellSize) + halfCell);
+            //格子坐标系的格子
+            LFloat GridX = new LFloat(cell.x) * new LFloat(cellSize) + halfCell;
+            LFloat GridY = new LFloat(cell.y) * new LFloat(cellSize) + halfCell;
+            //格子坐标系=>世界坐标系
+            return new LVector3(GridX + new LFloat(originX), y, GridY + new LFloat(originZ));
         }
 
         public static bool IsWalkable(this LSMapComponent self, LVector2Int cell)

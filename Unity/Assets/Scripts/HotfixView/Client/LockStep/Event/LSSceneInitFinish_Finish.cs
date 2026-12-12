@@ -29,7 +29,7 @@ namespace ET.Client
             if (!room.IsReplay)
             {
                 // 添加帧同步操作组件
-                room.AddComponent<LSOperaComponent>();
+                room.AddComponent<LSOperaViewComponent>();
             }
 
             await UIHelper.Remove(clientScene, UIType.UILSLobby);
@@ -44,7 +44,7 @@ namespace ET.Client
             LSMapComponent lsMap = room.LSWorld.GetComponent<LSMapComponent>();
             //根据地图障碍物信息 初始化 地图元素。
             var goGround = gamePool.CreateNewObject("Ground", bSceneRegistryView.Map);
-            goGround.transform.position = new Vector3(0, -0.5f, 0);
+            goGround.transform.position = Vector3.zero;
 
             goGround.transform.localScale = new Vector3(lsMap.mapConfig.Width / 10, 1, lsMap.mapConfig.Height / 10);
             goGround.transform.rotation = Quaternion.identity;
@@ -55,9 +55,8 @@ namespace ET.Client
             {
                 var wall = gamePool.CreateNewObject("Wall", bSceneRegistryView.StaticOb);
                 wall.name = "Wall_" + cell.x + "_" + cell.y;
-                wall.transform.position = lsMap.CellToWorld(cell).ToVector3();
+                wall.transform.position = lsMap.CellToWorld(cell).ToVector3() + (Vector3.up * 0.5f);
                 wall.transform.localScale = new Vector3(lsMap.mapConfig.CellSize, 1, lsMap.mapConfig.CellSize);
-
             }
 
             //生成相机组件,根据玩家的位置设置相机位置
@@ -77,7 +76,8 @@ namespace ET.Client
                 LSTransformComponent buildTransform = buildUnit?.GetComponent<LSTransformComponent>();
                 if (buildTransform != null)
                 {
-                    camera.transform.position =new Vector3( buildTransform.Position.x.ToFloat(), 0,  buildTransform.Position.z.ToFloat());;
+                    camera.transform.position = new Vector3(buildTransform.Position.x.ToFloat(), 0, buildTransform.Position.z.ToFloat());
+                    ;
                 }
             }
         }
