@@ -30,11 +30,8 @@ namespace ET
         Attack = 4, // 攻击指定目标
         Stop = 5, // 停止当前指令
 
-        // 建筑
-        UpgradeBuilding = 6, // 升级建筑
-
         // 创建单位：TaskID 传 LSUnitConfigId，MoveGridXZ 传生成格坐标
-        CreateUnit = 7,
+        CreateUnit = 6,
     }
 
     /// <summary>

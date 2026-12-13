@@ -18,14 +18,16 @@ namespace ET.Client
 
             //玩家建筑位置基础信息；
             room.AddComponent<LSPlayerComponentView>();
-
+            // RTS 选择管理器（点击 / 框选 / 右键命令）
+            room.AddComponent<LSSelectionManagerViewComponent>();
             // 初始化所有角色
             await room.AddComponent<LSUnitViewComponent>().InitAsync();
-            // RTS 选择管理器（点击 / 框选 / 右键命令）
-            room.AddComponent<LSSelectionManagerComponent>();
+       
             // // 添加帧同步相机组件
             // room.AddComponent<LSCameraComponent>();
 
+            
+            
             if (!room.IsReplay)
             {
                 // 添加帧同步操作组件

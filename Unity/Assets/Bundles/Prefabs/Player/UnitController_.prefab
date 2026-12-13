@@ -96,7 +96,7 @@ GameObject:
   - component: {fileID: 3756963418503496623}
   - component: {fileID: 7130610470682961984}
   m_Layer: 0
-  m_Name: UnitController
+  m_Name: UnitController_
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

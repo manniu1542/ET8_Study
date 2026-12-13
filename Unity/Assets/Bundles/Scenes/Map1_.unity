@@ -1946,6 +1946,11 @@ PrefabInstance:
       propertyPath: commandMask.m_Bits
       value: 256
       objectReference: {fileID: 0}
+    - target: {fileID: 3756963418766945112, guid: 71a38513387238343ae58fc1c13bb71b,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6821918552758649729, guid: 71a38513387238343ae58fc1c13bb71b,
         type: 3}
       propertyPath: sceneId

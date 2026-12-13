@@ -17,6 +17,7 @@ public class ClickMarker : MonoBehaviour
 
     void Awake()
     {
+        overlayCam = GameObject.FindGameObjectWithTag("OverlayCam").GetComponent<Camera>();
         remainingDiplayTime = 0.0f;
     }
 

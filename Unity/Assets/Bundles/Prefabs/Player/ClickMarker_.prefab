@@ -86,7 +86,7 @@ GameObject:
   - component: {fileID: 619929956217716295}
   - component: {fileID: 619929956217716294}
   m_Layer: 0
-  m_Name: ClickMarker
+  m_Name: ClickMarker_
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

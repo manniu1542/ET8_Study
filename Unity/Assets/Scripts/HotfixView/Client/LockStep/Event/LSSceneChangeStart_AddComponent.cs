@@ -40,6 +40,7 @@ namespace ET.Client
                 "UnitSpawner",
                 "Ground",
                 "Wall",
+                "SelectionBoxCanvas",
                 "CameraController",
                 "ClickMarker",
                 "UnitController",
