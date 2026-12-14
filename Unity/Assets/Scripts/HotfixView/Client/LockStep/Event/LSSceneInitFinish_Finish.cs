@@ -34,6 +34,12 @@ namespace ET.Client
                 room.AddComponent<LSOperaViewComponent>();
             }
 
+            while (room.LSWorld.Frame<LSConstValue.RunAlignmentFrames)
+            {
+                await room.Root().GetComponent<TimerComponent>().WaitFrameAsync();
+            }
+             
+            
             await UIHelper.Remove(clientScene, UIType.UILSLobby);
             await ETTask.CompletedTask;
         }
@@ -63,7 +69,7 @@ namespace ET.Client
 
             //生成相机组件,根据玩家的位置设置相机位置
             GameObject.FindGameObjectWithTag("MainCamera").SetActive(false);
-            var camera = gamePool.CreateNewObject("CameraController");
+            var camera = gamePool.CreateNewObject("CameraController",bSceneRegistryView.Gameplay);
             camera.name = "CameraController";
             var cameraController = camera.GetComponent<CameraController>();
             cameraController.SetGround(goGround.transform);

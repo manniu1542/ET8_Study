@@ -96,7 +96,7 @@ namespace ET.Client
                 }
                 else
                 {
-                    Log.Error("缺少组件");
+                    Log.Error("缺少组件"+scr);
                 }
        
             }

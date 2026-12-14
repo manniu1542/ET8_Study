@@ -16,14 +16,16 @@ namespace ET.Client
             room.AddComponent<UIComponent>();
 
       
-            //对象池组件 
-            var gamePool = room.AddComponent<GamePoolViewComponent>();
-            // 创建房间UI
+        // 创建房间UI
             await UIHelper.Create(args.Room, UIType.UILSRoom, UILayer.Low);
             // 加载场景资源
             await resourcesLoaderComponent.LoadSceneAsync($"Assets/Bundles/Scenes/{room.Name}.unity", LoadSceneMode.Single);
             //组件依赖于这个场景的 
-           room.AddComponent<BSceneRegistryViewComponent>();
+            room.AddComponent<BSceneRegistryViewComponent>();
+            //对象池组件 
+            var gamePool = room.AddComponent<GamePoolViewComponent>();
+          
+         
             
             //预加载 需要的 资源对象
             string[] prefabNames =
@@ -43,7 +45,6 @@ namespace ET.Client
                 "SelectionBoxCanvas",
                 "CameraController",
                 "ClickMarker",
-                "UnitController",
                 "GameOverDisplay",
                 "Minimap",
                 "HealthBarCanvas",

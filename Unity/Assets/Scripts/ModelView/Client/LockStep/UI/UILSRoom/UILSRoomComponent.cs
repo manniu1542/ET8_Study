@@ -41,6 +41,11 @@ namespace ET.Client
         public Renderer CurClickBuildingPreviewRenderer;
         public LayerMask CurClickBuildingGroundMask = 1 << 8;
         public BuildConfig CurBuildConfig;
-      
+
+        public Minimap scrMinimap; 
+        
+        public GameObject GOGameOver;
+        
+
     }
 }

@@ -13,16 +13,21 @@ namespace ET.Client
     /// </summary>
     [EntitySystemOf(typeof(LSSelectionManagerViewComponent))]
     [FriendOf(typeof(LSSelectionManagerViewComponent))]
+    [FriendOfAttribute(typeof(ET.Client.BSceneRegistryViewComponent))]
     public static partial class LSSelectionManagerViewComponentSystem
     {
         /// <summary>创建点击标记与框选 UI；未注入 LayerMask 时给出可用默认值。</summary>
         [EntitySystem]
         private static void Awake(this LSSelectionManagerViewComponent self)
         {
-            GamePoolViewComponent gamePool = self.Room().GetComponent<GamePoolViewComponent>();
-            self.scrClickMarker = gamePool.CreateNewObject("ClickMarker").GetComponent<ClickMarker>();
+            var bscene = self.Room().GetComponent<BSceneRegistryViewComponent>();
          
-            self.SelectionBox = gamePool.CreateNewObject("SelectionBoxCanvas")
+            GamePoolViewComponent gamePool = self.Room().GetComponent<GamePoolViewComponent>();
+            
+            self.scrClickMarker = gamePool.CreateNewObject("ClickMarker", bscene.Gameplay).GetComponent<ClickMarker>();
+            self.scrClickMarker.overlayCam = GameObject.FindGameObjectWithTag("OverlayCam").GetComponent<Camera>();
+
+            self.SelectionBox = gamePool.CreateNewObject("SelectionBoxCanvas", bscene.Gameplay)
                     .transform.Find("SelectBox").GetComponent<RectTransform>();
 
             // LayerMask 默认值 0 表示不检测任何层，此处补齐工程里的常用层。

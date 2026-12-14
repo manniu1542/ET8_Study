@@ -32,6 +32,7 @@ namespace ET.Client
             
             //切换ping ,能够根据延迟的快慢动态调整 更新
             SwitchPing(root, room);
+            
             // 这个事件中可以订阅取消loading  （把客户端的玩家数据 与 表现 绑定）
             EventSystem.Instance.Publish(root, new LSSceneInitFinish());
         }

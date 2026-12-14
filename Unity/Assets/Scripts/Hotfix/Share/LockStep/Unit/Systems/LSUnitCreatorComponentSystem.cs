@@ -74,25 +74,19 @@ namespace ET
 
         public static void CreateUnit(this LSUnitCreatorComponent self, LSUnitCreateInfo unitCreateInfo, bool isFree = false)
         {
-            LSLog.Error(self.LSWorld(),"推送了创建UnitEvent_Create" );
+            LSLog.Error(self.LSWorld(), "推送了创建UnitEvent_Create");
             //TODO: 1.判断该位置有建筑了，就不再创建建筑，  2.目标已经死亡，子弹不在发射。玩家是否存活
-            
+
             LSUnitType type = (LSUnitType)UnitConfigCategory.Instance.Get(unitCreateInfo.ConfigId).Type;
 
             //判断创建的条件：
-            LSWorld world = self.LSWorld();
-            LSMapComponent lsMapComponent = world.GetComponent<LSMapComponent>();
-            if (type == LSUnitType.Build && !lsMapComponent.IsCreateBuild(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId))
-            {
-                LSLog.Debug(world,$"格子有物体，不能创建物体！{unitCreateInfo}");
-                EventSystem.Instance.Publish(world.Parent.Room(), new LSWarnTip()
-                {
-                    Text = "该位置不能建造！"
-                });
-                return;
-            }
 
+            LSWorld world = self.LSWorld();
+
+            LSUnitComponent lsUnitComponent = world.GetComponent<LSUnitComponent>();
+            LSMapComponent lsMapComponent = world.GetComponent<LSMapComponent>();
             LSPlayerComponent lsPlayerComponent = world.GetComponent<LSPlayerComponent>();
+
             var lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(unitCreateInfo.PlayerId);
             if (lsPlayer.IsAlive)
             {
@@ -100,27 +94,40 @@ namespace ET
                 return;
             }
 
-            LSUnitComponent lsUnitComponent = world.GetComponent<LSUnitComponent>();
-            if (type == LSUnitType.Bullet && lsUnitComponent.GetChild<LSUnit>(unitCreateInfo.ParentUnitId) == null)
+            if (type == LSUnitType.Build)
             {
-                Log.Debug("子弹不需要创建了，发射点没有了。");
-                return;
-            }
-
-            //需要扣费。
-            if (!isFree)
-            {
-                int cost = GetCreateCost(unitCreateInfo.ConfigId, type);
-                if (!lsPlayer.CostRes(cost))
+                if (!lsMapComponent.IsCreateBuild(unitCreateInfo.V3Pos, unitCreateInfo.ConfigId))
                 {
-                    Log.Debug($"资源不足，不能创建单位: ConfigId={unitCreateInfo.ConfigId}, Cost={cost}");
+                    LSLog.Debug(world, $"格子有物体，不能创建物体！{unitCreateInfo}");
                     EventSystem.Instance.Publish(world.Parent.Room(), new LSWarnTip()
                     {
-                        Text = "资源不足！"
+                        Text = "该位置不能建造！"
                     });
                     return;
                 }
+
+                if (lsUnitComponent.GetChild<LSUnit>(unitCreateInfo.ParentUnitId) == null)
+                {
+                    Log.Debug("子弹不需要创建了，发射点没有了。");
+                    return;
+                }
+                //需要扣费。
+                if (!isFree)
+                {
+                    int cost = GetCreateCost(unitCreateInfo.ConfigId, type);
+                    if (!lsPlayer.CostRes(cost))
+                    {
+                        Log.Debug($"资源不足，不能创建单位: ConfigId={unitCreateInfo.ConfigId}, Cost={cost}");
+                        EventSystem.Instance.Publish(world.Parent.Room(), new LSWarnTip()
+                        {
+                            Text = "资源不足！"
+                        });
+                        return;
+                    }
+                }
             }
+
+    
 
             //实际创建
             LSUnit unit = lsUnitComponent.AddChild<LSUnit, long, int>(unitCreateInfo.PlayerId, unitCreateInfo.ConfigId, true);
@@ -135,10 +142,8 @@ namespace ET
                 {
                     Log.Error("缺少组件：" + scr);
                 }
-
-                
             }
-        
+
             EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Create()
             {
                 playerId = unitCreateInfo.PlayerId,

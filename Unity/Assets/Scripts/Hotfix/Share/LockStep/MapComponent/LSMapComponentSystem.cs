@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Text;
 using Lockstep.Math;
 
 namespace ET
@@ -92,7 +93,8 @@ namespace ET
         /// 偶数格时中心落在两个格子交界，取左侧/下侧格子作为中心格。
         /// LVector2Int 中 x 为列、y 为行，与 WorldToCell 保持一致。
         /// </summary>
-        public static void GetBuildCells(this LSMapComponent self, LVector3 clickGroundPos, int buildID, List<LVector2Int> cells)
+        public static void GetBuildCells(this LSMapComponent self, LVector3 clickGroundPos, int buildID, List<LVector2Int> cells,
+        bool isCheckCreate = false)
         {
             cells?.Clear();
             if (cells == null || self.mapConfig == null)
@@ -113,21 +115,22 @@ namespace ET
             int rowCount = buildConfig.scaleZ > 0 ? buildConfig.scaleZ : 1;
 
             LVector2Int centerCell = self.WorldToCell(clickGroundPos);
+            int minAdd = isCheckCreate ? -1 : 0;
+            int maxAdd = isCheckCreate ? 1 : 0;
+
             int minCol = centerCell.x - colCount / 2;
             int minRow = centerCell.y - rowCount / 2;
             int maxCol = minCol + colCount - 1;
             int maxRow = minRow + rowCount - 1;
 
-            for (int col = minCol; col <= maxCol; col++)
+            for (int col = minCol + minAdd; col <= maxCol + maxAdd; col++)
             {
-                for (int row = minRow; row <= maxRow; row++)
+                for (int row = minRow + minAdd; row <= maxRow + maxAdd; row++)
                 {
                     cells.Add(new LVector2Int(col, row));
                 }
             }
         }
-
-     
 
         /// <summary>
         /// 检测建筑占地的所有格子是否可用。非建筑单位不做占位校验。
@@ -141,10 +144,11 @@ namespace ET
                 return true;
 
             using var cells = ListComponent<LVector2Int>.Create();
-            self.GetBuildCells(clickGroundPos, buildID, cells);
+            self.GetBuildCells(clickGroundPos, buildID, cells, true);
             if (cells.Count == 0)
                 return false;
 
+          
             foreach (LVector2Int cell in cells)
             {
                 if (!self.IsWalkable(cell))
@@ -176,10 +180,12 @@ namespace ET
 
             using var cells = ListComponent<LVector2Int>.Create();
             self.GetBuildCells(clickGroundPos, buildID, cells);
+
             foreach (LVector2Int cell in cells)
             {
                 self.AddDynamicOb(cell);
             }
+
         }
 
         /// <summary>移除建筑时，清除建筑占地的所有动态障碍格子。</summary>

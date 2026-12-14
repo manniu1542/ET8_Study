@@ -24,7 +24,8 @@ namespace ET
         // 生产
         ProduceUnit = 1, // 兵营生产单位
         CancelProduction = 2, // 取消尚未开始的生产任务
-
+        ProducePosChange = 11,//兵营生产位置修改
+        
         // 单位指挥
         Move = 3, // 移动到目标格
         Attack = 4, // 攻击指定目标

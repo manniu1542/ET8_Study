@@ -12,6 +12,13 @@ public class Minimap : MonoBehaviour, IPointerDownHandler, IDragHandler
 
     private const int PLANE_SCALE = 10;
 
+    public void SetCpt(Transform playerCameraTransform,RectTransform minimapRect,Transform mapPlane)
+    {
+        this.playerCameraTransform = playerCameraTransform;
+        this.minimapRect = minimapRect;
+        this.mapPlane = mapPlane;
+    }
+    
     public void OnPointerDown(PointerEventData eventData)
     {
         MoveCamera();

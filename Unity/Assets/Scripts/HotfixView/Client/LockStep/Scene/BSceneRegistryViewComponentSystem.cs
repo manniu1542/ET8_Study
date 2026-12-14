@@ -12,6 +12,8 @@ namespace ET.Client
             self.rc = GameObject.Find("RootRC").GetComponent<ReferenceCollector>();
             self.Map =  self.rc.Get<GameObject>("Map").transform;
             self.StaticOb =  self.rc.Get<GameObject>("StaticOb").transform;
+            self.VisionProjections =  self.rc.Get<GameObject>("VisionProjections").transform;
+            self.Gameplay =  self.rc.Get<GameObject>("Gameplay").transform;
         }
     }
 }

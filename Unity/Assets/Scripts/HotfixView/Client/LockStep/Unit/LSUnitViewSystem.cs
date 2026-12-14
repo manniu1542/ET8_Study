@@ -5,12 +5,16 @@ namespace ET.Client
 {
     [EntitySystemOf(typeof(LSUnitView))]
     [FriendOf(typeof(LSUnitView))]
+    [FriendOfAttribute(typeof(ET.Client.BSceneRegistryViewComponent))]
     public static partial class LSUnitViewSystem
     {
         [EntitySystem]
         private static void Awake(this LSUnitView self, LSUnit unit)
         {
-            GameObject go = self.Room().GetComponent<GamePoolViewComponent>().CreateNewObject(unit.Config.Res);
+            var bscene = self.Room().GetComponent<BSceneRegistryViewComponent>();
+        
+            GameObject go = self.Room().GetComponent<GamePoolViewComponent>()
+                    .CreateNewObject(unit.Config.Res, bscene.rc.Get<GameObject>("Map").transform);
             self.scrRC = go.GetComponent<ReferenceCollector>();
             self.GameObject = go;
             self.Transform = go.transform;

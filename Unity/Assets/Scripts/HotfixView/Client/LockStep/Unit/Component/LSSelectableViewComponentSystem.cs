@@ -11,6 +11,7 @@ namespace ET.Client
         /// <summary>在指定的单位 View 上创建可点击组件。</summary>
         public override LSSelectableViewComponent CreateComponent(LSUnitView view)
         {
+            
             return view.AddComponent<LSSelectableViewComponent>(true);
         }
     }

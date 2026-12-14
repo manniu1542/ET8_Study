@@ -7,5 +7,7 @@ namespace ET
     [MemoryPackable]
     public partial class LSProductionSystemComponent : LSEntity, IAwake, ISerializeToEntity, ILSUpdate
     {
+        
+        
     }
 }
