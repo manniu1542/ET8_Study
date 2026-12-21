@@ -14,14 +14,31 @@ namespace ET.Client
             ReferenceCollector rc = self.GetParent<UI>().GameObject.GetComponent<ReferenceCollector>();
 
             self.enterMap = rc.Get<GameObject>("EnterMap");
-            self.enterMap.GetComponent<Button>().onClick.AddListener(() =>
+            Button enterMapButton = self.enterMap.GetComponent<Button>();
+            self.text = self.enterMap.GetComponentInChildren<Text>();
+            LSLobbyButtonTextHelper.SetText = content =>
             {
+                if (self.text != null)
+                {
+                    self.text.text = content;
+                }
+            };
+            enterMapButton.onClick.AddListener(() =>
+            {
+                enterMapButton.interactable = false;
+                self.text.text = "匹配中";
                 self.EnterMap().Coroutine();
             });
             
             self.replay = rc.Get<GameObject>("Replay").GetComponent<Button>();
             self.replayPath = rc.Get<GameObject>("ReplayPath").GetComponent<InputField>();
             self.replay.onClick.AddListener(self.Replay);
+        }
+
+        [EntitySystem]
+        private static void Destroy(this UILSLobbyComponent self)
+        {
+            LSLobbyButtonTextHelper.SetText = null;
         }
 
         private static async ETTask EnterMap(this UILSLobbyComponent self)

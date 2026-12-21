@@ -13,11 +13,20 @@ public class ClickMarker : MonoBehaviour
 
     // Ground positioning
     [SerializeField] private LayerMask groundMask = 0;
-    [SerializeField] public Camera overlayCam = null;
+    [SerializeField] private Camera overlayCam = null;
 
     void Awake()
     {
+        
        remainingDiplayTime = 0.0f;
+    }
+
+    public void Init()
+    {
+        remainingDiplayTime = 0.0f;
+        arrow.enabled = false;
+        overlayCam = GameObject.FindGameObjectWithTag("OverlayCam").GetComponent<Camera>();
+
     }
 
     void Update()

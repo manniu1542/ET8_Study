@@ -37,24 +37,11 @@ namespace ET.Client
             self.IsTarget = false;
             self.Type = unit?.Type ?? LSUnitType.Bullet;
 
-            // 修复：此前 UnitId 从未赋值，选择集合里一直存入 0，命令无法指向正确单位。
-            // LSUnitView 是以逻辑单位 Id 作为实体 Id 创建的，两者相等。
-            self.UnitId = view.Id;
 
+            self.UnitId = unit.Id;
+            LSUnitViewIdMono  idMono = view.scrRC.Get<GameObject>("Renderer").GetComponent<LSUnitViewIdMono>();
             // 初始化射线命中用的 Mono 桥接脚本：Prefab 上已挂的都要写入 Id；
-            // 没有挂时补一个到根节点，保证 GetComponentInParent 能命中。
-            LSUnitViewIdMono[] monoes = view.GameObject.GetComponentsInChildren<LSUnitViewIdMono>(true);
-            if (monoes.Length == 0)
-            {
-                view.GameObject.AddComponent<LSUnitViewIdMono>().SetUnitViewId((int)self.UnitId);
-            }
-            else
-            {
-                foreach (LSUnitViewIdMono mono in monoes)
-                {
-                    mono.SetUnitViewId((int)self.UnitId);
-                }
-            }
+           idMono.SetUnitViewId((int)self.UnitId);
         }
 
         /// <summary>销毁时释放光圈引用并清空选中/目标状态。</summary>

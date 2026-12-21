@@ -3,10 +3,12 @@
 using Lockstep.Math;
 using static Lockstep.Math.LMath;
 using System;
+using MemoryPack;
 
 namespace Lockstep.Math
 {
-    public struct LMatrix33 : IEquatable<LMatrix33>
+    [MemoryPackable]
+    public partial struct LMatrix33 : IEquatable<LMatrix33>
     {
         public static readonly LMatrix33
             zero = new LMatrix33(LVector3.zero, LVector3.zero, LVector3.zero);

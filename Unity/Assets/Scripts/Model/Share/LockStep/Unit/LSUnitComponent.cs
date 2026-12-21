@@ -10,8 +10,9 @@ namespace ET
     [MemoryPackable]
     public partial class LSUnitComponent : LSEntity, IAwake, ISerializeToEntity,IDestroy
     {
-        // public List<long> listBuildIds;
-        // public List<long> listSoldierIds;
-        // public List<long> listBulletIds;
+        public HashSet<long> listBuildIds;
+        public HashSet<long> listSoldierIds;
+        public HashSet<long> listBulletIds;
+        
     }
 }

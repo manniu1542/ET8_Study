@@ -2,13 +2,15 @@
 
 using System;
 using System.Runtime.CompilerServices;
+using MemoryPack;
 #if UNITY_5_3_OR_NEWER 
 #endif
 
 namespace Lockstep.Math
 {
+    [MemoryPackable]
     [Serializable]
-    public struct LVector3 : IEquatable<LVector3>
+    public partial struct LVector3 : IEquatable<LVector3>
     {
         public LFloat x
         {

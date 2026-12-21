@@ -16,7 +16,6 @@ namespace ET
             public override LSCollisionComponent CreateComponent(LSUnit unit, LSUnitCreateInfo info)
             {
                 var self = unit.AddComponent<LSCollisionComponent>();
-                self.LsTransform = unit.GetComponent<LSTransformComponent>();
                 self.IsEnabled = true;
                 return self;
             }
@@ -74,6 +73,11 @@ namespace ET
             self.OnTriggers.Clear();
             self.FrameOnTriggers.Clear();
             self.IsTriggerCB = false;
+        }
+        ///<summary>设置位置信息</summary>
+        public static void SetEnable(this LSCollisionComponent self,bool isEnable)
+        {
+            self.IsEnabled = isEnable;
         }
 
         ///<summary>设置位置信息</summary>
@@ -145,7 +149,7 @@ namespace ET
             {
                 type =  LSCollisionType.Enter,
                 unitAId = self.Parent.Id,
-                unitBId =UnitID
+                unitBId = UnitID
             });
         }
 

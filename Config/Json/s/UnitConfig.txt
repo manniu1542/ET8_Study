@@ -3,7 +3,7 @@
 [2, {"_t":"UnitConfig","_id":2,"Name":"近战士兵建筑","Type":0,"Res":"NMeleeUnitSpawner","arrScr":["Transform","Health","Collider","SpawnerUnit"]}],
 [3, {"_t":"UnitConfig","_id":3,"Name":"远程士兵建筑","Type":0,"Res":"NRangedUnitSpawner","arrScr":["Transform","Health","Collider","SpawnerUnit"]}],
 [4, {"_t":"UnitConfig","_id":4,"Name":"资源刷新建筑","Type":0,"Res":"NResourceGenerator","arrScr":["Transform","Health","Collider","ResGenerator"]}],
-[50, {"_t":"UnitConfig","_id":50,"Name":"近战","Type":1,"Res":"NMeleeMilitaryUnit","arrScr":["Transform","Health","Collider","Move"]}],
-[51, {"_t":"UnitConfig","_id":51,"Name":"远程","Type":1,"Res":"NMeleeProjectile","arrScr":["Transform","Health","Collider","Move","Projectile"]}],
-[100, {"_t":"UnitConfig","_id":100,"Name":"子弹","Type":2,"Res":"NProjectile","arrScr":["Transform","Collider"]}],
+[50, {"_t":"UnitConfig","_id":50,"Name":"近战","Type":1,"Res":"NMeleeMilitaryUnit","arrScr":["Transform","Health","Collider","Move","Target"]}],
+[51, {"_t":"UnitConfig","_id":51,"Name":"远程","Type":1,"Res":"NRangedMilitaryUnit","arrScr":["Transform","Health","Collider","Move","Attack","Target"]}],
+[100, {"_t":"UnitConfig","_id":100,"Name":"子弹","Type":2,"Res":"NProjectile","arrScr":["Transform","Collider","Projectile","Target"]}],
 ]}

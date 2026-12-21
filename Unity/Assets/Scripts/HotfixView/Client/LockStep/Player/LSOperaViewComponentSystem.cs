@@ -47,13 +47,27 @@ namespace ET.Client
         /// <param name="self">操作组件</param>
         /// <param name="unitIds">被指挥的己方单位 Id 列表</param>
         /// <param name="targetPosition">目标世界坐标（锁步定点数向量）</param>
-        public static void SubmitMoveCMD(this LSOperaViewComponent self, int[] unitIds, LVector3 targetPosition)
+        public static void SubmitMoveCMD(this LSOperaViewComponent self, long[] unitIds, LVector3 targetPosition)
         {
             self.SubmitCommand(new OneInput()
             {
                 CommandType = LSCommandType.Move,
                 UnitIds = unitIds,
-                V3Position = targetPosition
+                V3TargetPos = targetPosition
+            });
+        }
+
+        /// <summary>
+        /// 提交选中单位停止当前指令的命令。
+        /// </summary>
+        /// <param name="self">操作组件</param>
+        /// <param name="unitIds">被指挥的己方单位 Id 列表</param>
+        public static void SubmitStopCMD(this LSOperaViewComponent self, long[] unitIds)
+        {
+            self.SubmitCommand(new OneInput()
+            {
+                CommandType = LSCommandType.Stop,
+                UnitIds = unitIds
             });
         }
 
@@ -63,13 +77,47 @@ namespace ET.Client
         /// <param name="self">操作组件</param>
         /// <param name="unitIds">被指挥的己方单位 Id 列表</param>
         /// <param name="targetUnitId">目标单位 Id</param>
-        public static void SubmitAttackCMD(this LSOperaViewComponent self, int[] unitIds, int targetUnitId)
+        public static void SubmitAttackCMD(this LSOperaViewComponent self, long[] unitIds, long targetUnitId)
         {
             self.SubmitCommand(new OneInput()
             {
                 CommandType = LSCommandType.Attack,
                 UnitIds = unitIds,
                 TargetUnitId = targetUnitId
+            });
+        }
+
+        /// <summary>
+        /// 提交生产命令：为单个己方生产建筑排队生产一个单位。
+        /// </summary>
+        /// <param name="self">操作组件</param>
+        /// <param name="parentUnitId">生产建筑的逻辑单位 Id</param>
+        /// <param name="configId">要生产的单位配置 Id（BuildConfig.SpawnerUnit）</param>
+        /// <param name="position">建筑当前位置（世界坐标）</param>
+        /// <param name="targetPos">出生单位的集结点（世界坐标）</param>
+        public static void SubmitProduceUnitCMD(this LSOperaViewComponent self, long parentUnitId, int configId, LVector3 position, LVector3 targetPos)
+        {
+            self.SubmitCommand(new OneInput()
+            {
+                CommandType = LSCommandType.ProduceUnit,
+                ParentUnitId = parentUnitId,
+                ConfigID = configId,
+                V3Position = position,
+                V3TargetPos = targetPos
+            });
+        }
+
+        /// <summary>
+        /// 提交取消一次生产命令：按建筑 Id 返还队列并退还费用。
+        /// </summary>
+        /// <param name="self">操作组件</param>
+        /// <param name="parentUnitId">生产建筑的逻辑单位 Id</param>
+        public static void SubmitCancelProductionCMD(this LSOperaViewComponent self, long parentUnitId)
+        {
+            self.SubmitCommand(new OneInput()
+            {
+                CommandType = LSCommandType.CancelProduction,
+                ParentUnitId = parentUnitId
             });
         }
 

@@ -24,7 +24,7 @@ namespace ET.Client
             {
                 return;
             }
-            Vector3 dir = projectile.Velocity.ToVector3();
+            Vector3 dir = (projectile.TargetPos - projectile.StartPos).ToVector3();
             if (dir.sqrMagnitude > 0.0001f)
             {
                 self.TrailTransform.rotation = Quaternion.LookRotation(dir);

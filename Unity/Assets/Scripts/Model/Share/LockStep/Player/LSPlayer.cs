@@ -6,6 +6,11 @@ using MongoDB.Bson.Serialization.Attributes;
 
 namespace ET
 {
+    public enum LSPlayerType
+    {
+        None,
+        Player,
+    }
     [ChildOf(typeof(LSPlayerComponent))]
     [MemoryPackable]
     public partial class LSPlayer : LSEntity, IAwake<int,int,bool>, ISerializeToEntity,IDestroy
@@ -25,15 +30,11 @@ namespace ET
             get;
             set;
         }
-        /// <summary>
-        /// 当前的建筑
-        /// </summary>
-        public List<long> listBuilds;
+    
+        public HashSet<long> listBuildIds;
+        public HashSet<long> listSoldierIds;
+        public HashSet<long> listBulletIds;
 
-        /// <summary>
-        /// 所有单位
-        /// </summary>
-        public List<long> listUnits;
         //是否存活（玩家主机地死亡了，玩家投降了）
         public bool IsAlive
         {

@@ -24,8 +24,6 @@ namespace ET
         // 生产
         ProduceUnit = 1, // 兵营生产单位
         CancelProduction = 2, // 取消尚未开始的生产任务
-        ProducePosChange = 11,//兵营生产位置修改
-        
         // 单位指挥
         Move = 3, // 移动到目标格
         Attack = 4, // 攻击指定目标
@@ -142,7 +140,7 @@ namespace ET
         public LSCommandType CommandType;
 
         [MemoryPackOrder(1)]
-        public int TargetUnitId;
+        public long TargetUnitId;
 
         [MemoryPackOrder(2)]
         public int ConfigID;
@@ -151,12 +149,16 @@ namespace ET
         public LVector3 V3Position;
 
         [MemoryPackOrder(4)]
-        public int[] UnitIds;
+        public long[] UnitIds;
 
         // 父级单位 id（CreateUnit 使用；旧数据未设置时兼容 TargetUnitId）
         [MemoryPackOrder(5)]
-        public int ParentUnitId;
-      
+        public long ParentUnitId;
+
+        // 目标位置（生产单位使用：出生后前往的集结点，世界坐标）
+        [MemoryPackOrder(6)]
+        public LVector3 V3TargetPos;
+
         public void Reset()
         {
             this.CommandType = LSCommandType.None;
@@ -165,6 +167,7 @@ namespace ET
             this.V3Position = LVector3.zero;
             this.UnitIds = null;
             this.ParentUnitId = 0;
+            this.V3TargetPos = LVector3.zero;
         }
 
         public bool Equals(OneInput other)
@@ -174,6 +177,7 @@ namespace ET
             if (this.ConfigID != other.ConfigID) return false;
             if (this.V3Position != other.V3Position) return false;
             if (this.ParentUnitId != other.ParentUnitId) return false;
+            if (this.V3TargetPos != other.V3TargetPos) return false;
 
             if (this.UnitIds == null || other.UnitIds == null)
                 return this.UnitIds == other.UnitIds;
@@ -196,6 +200,7 @@ namespace ET
             hash.Add(this.ConfigID);
             hash.Add(this.V3Position);
             hash.Add(this.ParentUnitId);
+            hash.Add(this.V3TargetPos);
             if (this.UnitIds != null)
             {
                 foreach (var id in this.UnitIds)
@@ -213,7 +218,8 @@ namespace ET
             return $"Type:{this.CommandType} TargetUnitId:{this.TargetUnitId} " +
                     $"ParentUnitId:{this.ParentUnitId} " +
                     $"ConfigID:{this.ConfigID} V3Position:({this.V3Position.x},{this.V3Position.y},{this.V3Position.z}) " +
-                    $"Units:[{string.Join(",", this.UnitIds ?? Array.Empty<int>())}]";
+                    $"V3TargetPos:({this.V3TargetPos.x},{this.V3TargetPos.y},{this.V3TargetPos.z}) " +
+                    $"Units:[{string.Join(",", this.UnitIds ?? Array.Empty<long>())}]";
         }
     }
 }

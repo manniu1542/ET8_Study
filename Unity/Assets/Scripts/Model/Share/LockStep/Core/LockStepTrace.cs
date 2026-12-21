@@ -48,12 +48,12 @@ namespace ET
     public class LockStepCmdSnapshot
     {
         public int Cmd;
-        public int Target;
-        public int Parent;
+        public long Target;
+        public long Parent;
         public int Task;
         public float GridX;
         public float GridZ;
-        public int[] Units;
+        public long[] Units;
     }
 
     [Serializable]

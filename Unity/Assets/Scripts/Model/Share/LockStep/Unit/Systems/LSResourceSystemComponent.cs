@@ -7,5 +7,19 @@ namespace ET
     [MemoryPackable]
     public partial class LSResourceSystemComponent : LSEntity, IAwake, ISerializeToEntity, ILSUpdate
     {
+        [MemoryPackIgnore]
+        private EntityRef<LSUnitComponent> _scrLSUnitCpt;
+        [MemoryPackIgnore]
+        public LSUnitComponent scrLSUnitCpt
+        {
+            get
+            {
+                if ((LSUnitComponent)_scrLSUnitCpt == null)
+                {
+                    this._scrLSUnitCpt = this.LSWorld().GetComponent<LSUnitComponent>();
+                }
+                return this._scrLSUnitCpt;
+            }
+        }
     }
 }

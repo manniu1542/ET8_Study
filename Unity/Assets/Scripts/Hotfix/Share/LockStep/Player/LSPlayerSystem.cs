@@ -10,15 +10,53 @@ namespace ET
     {
         protected override async ETTask Run(LSWorld root, UnitEvent_Create args)
         {
+            if (args.TeamId == (int)LSPlayerType.None) return;
 
-         
             var scr = root.GetComponent<LSPlayerComponent>();
-            var player = scr.GetChild<LSPlayer>(args.playerId);
-            if (args.type == LSUnitType.Build)
+            var player = scr?.GetChild<LSPlayer>(args.TeamId);
+            if (player == null) return;
+
+            switch (args.type)
             {
-                player.listBuilds.Add(args.unitId);
+                case LSUnitType.Build:
+                    (player.listBuildIds ??= new HashSet<long>()).Add(args.unitId);
+                    break;
+                case LSUnitType.Soloder:
+                    (player.listSoldierIds ??= new HashSet<long>()).Add(args.unitId);
+                    break;
+                case LSUnitType.Bullet:
+                    (player.listBulletIds ??= new HashSet<long>()).Add(args.unitId);
+                    break;
             }
-            player.listUnits.Add(args.unitId);
+
+            await ETTask.CompletedTask;
+        }
+    }
+
+    [Event(SceneType.LockStepClient | SceneType.LockStepServer)]
+    [FriendOfAttribute(typeof(ET.LSPlayer))]
+    public class LSPlayerUnitEvent_Destroy : AEvent<LSWorld, UnitEvent_Destroy>
+    {
+        protected override async ETTask Run(LSWorld root, UnitEvent_Destroy args)
+        {
+            if (args.TeamId == (int)LSPlayerType.None) return;
+
+            var scr = root.GetComponent<LSPlayerComponent>();
+            var player = scr?.GetChild<LSPlayer>(args.TeamId);
+            if (player == null) return;
+
+            switch (args.type)
+            {
+                case LSUnitType.Build:
+                    player.listBuildIds?.Remove(args.unitId);
+                    break;
+                case LSUnitType.Soloder:
+                    player.listSoldierIds?.Remove(args.unitId);
+                    break;
+                case LSUnitType.Bullet:
+                    player.listBulletIds?.Remove(args.unitId);
+                    break;
+            }
 
             await ETTask.CompletedTask;
         }
@@ -35,17 +73,17 @@ namespace ET
             self.Seq = seq;
             self.ResourcesCount = res;
             self.IsAlive = isAlive;
-            self.listBuilds = new List<long>();
-            self.listUnits = new List<long>();
-
-           
+            self.listBuildIds = new HashSet<long>();
+            self.listSoldierIds = new HashSet<long>();
+            self.listBulletIds = new HashSet<long>();
         }
 
         [EntitySystem]
         private static void Destroy(this LSPlayer self)
         {
-            self.listBuilds.Clear();
-            self.listUnits.Clear();
+            self.listBuildIds?.Clear();
+            self.listSoldierIds?.Clear();
+            self.listBulletIds?.Clear();
         }
 
         public static bool CostRes(this LSPlayer self, int count)

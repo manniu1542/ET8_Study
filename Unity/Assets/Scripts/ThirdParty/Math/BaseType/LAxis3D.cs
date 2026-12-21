@@ -2,10 +2,12 @@
 
 using Lockstep.Math;
 using static Lockstep.Math.LVector3;
+using MemoryPack;
 
 namespace Lockstep.Math
 {
-    public struct LAxis3D
+    [MemoryPackable]
+    public partial struct LAxis3D
     {
         public LVector3 x;
         public LVector3 y;

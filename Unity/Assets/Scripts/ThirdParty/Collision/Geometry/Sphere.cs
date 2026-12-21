@@ -1,9 +1,13 @@
 using Lockstep.Math;
+using MemoryPack;
+
 using static Lockstep.Math.LMath;
 using Point2D = Lockstep.Math.LVector2;
 
 namespace Lockstep.Collision
 {
+  
+    [MemoryPackable]
     [System.Serializable]
     public partial class Sphere : BaseShape
     {
@@ -28,6 +32,7 @@ namespace Lockstep.Collision
             this.r = r;
         }
 
+        [MemoryPackConstructor]
         public Sphere()
         {
         }

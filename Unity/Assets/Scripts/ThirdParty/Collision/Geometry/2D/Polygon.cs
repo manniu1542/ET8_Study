@@ -1,5 +1,8 @@
+using MemoryPack;
+
 namespace Lockstep.Collision
 {
+    [MemoryPackable]
     [System.Serializable]
     public partial class Polygon:BaseShape
     {

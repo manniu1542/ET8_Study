@@ -1,9 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Lockstep.Math;
 
 namespace ET
 {
-    [Event(SceneType.LockStep)]
+    [Event(SceneType.LockStepClient | SceneType.LockStepServer)]
     public class UnitDestroy_Event : AEvent<LSWorld, UnitEvent_AddDestroy>
     {
         protected override async ETTask Run(LSWorld root, UnitEvent_AddDestroy args)
@@ -45,34 +46,37 @@ namespace ET
         [LSEntitySystem]
         private static void LSUpdate(this LSUnitDestroyComponent self)
         {
-            if (self.QueueDestroyUnit == null || self.QueueDestroyUnit.Count == 0)
+            if (self.QueueDestroyUnit == null )
             {
                 return;
             }
-
-            LSWorld world = self.LSWorld();
-            LSUnitComponent unitComponent = world.GetComponent<LSUnitComponent>();
-            foreach (long unitId in self.QueueDestroyUnit)
+            while (self.QueueDestroyUnit.Count > 0)
             {
-                LSUnit unit = unitComponent?.GetUnit(unitId);
+                var unitId = self.QueueDestroyUnit.Dequeue();
+
+                LSUnit unit = self.scrLSUnitCpt?.GetUnit(unitId);
                 if (unit == null)
                 {
                     continue;
                 }
 
-                LSMapComponent mapComponent = world?.GetComponent<LSMapComponent>();
                 LSTransformComponent transform = unit.GetComponent<LSTransformComponent>();
+                LVector3 v3pos = transform.Position;
                 int configId = unit.ConfigId;
-                if (mapComponent != null && transform != null &&
-                    UnitConfigCategory.Instance.Contain(configId) &&
-                    (LSUnitType)UnitConfigCategory.Instance.Get(configId).Type == LSUnitType.Build)
+                long TeamId = unit.TeamId;
+                LSUnitType unitType = unit.Type;
+            
+                EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Destroy()
                 {
-                    mapComponent.RemoveBuildObstacle(transform.Position, configId);
-                }
-
-                unit.UnregisterCollision();
-                unit.Dispose();
+                    TeamId = TeamId,
+                    unitId = unitId,
+                    type = unitType,
+                    V3Pos = v3pos,
+                    ConfigId =  configId,
+                });
+                self.scrLSUnitCpt.RemoveUnit(unitId);
             }
+          
         }
     }
 }

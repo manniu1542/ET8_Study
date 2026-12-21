@@ -3,10 +3,12 @@
 using System;
 using System.Runtime.CompilerServices;
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Math {
+    [MemoryPackable]
     [Serializable]
-    public struct LVector2 {
+    public partial struct LVector2 {
         public LFloat x {
             get { return new LFloat(true, _x); }
             set { _x = value._val; }

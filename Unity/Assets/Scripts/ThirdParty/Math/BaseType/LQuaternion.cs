@@ -3,9 +3,11 @@
 using System;
 using Lockstep.Math;
 using static Lockstep.Math.LVector3;
+using MemoryPack;
 
 namespace Lockstep.Math {
-    public struct LQuaternion {
+    [MemoryPackable]
+    public partial struct LQuaternion {
         #region public members
 
         public LFloat x;

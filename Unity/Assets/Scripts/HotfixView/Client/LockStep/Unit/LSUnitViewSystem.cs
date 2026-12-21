@@ -25,7 +25,7 @@ namespace ET.Client
 
             self.Unit = unit;
             self.Config = unit.Config;
-            self.playerId = unit.PlayerId;
+            self.playerId = unit.TeamId;
         }
 
         [EntitySystem]

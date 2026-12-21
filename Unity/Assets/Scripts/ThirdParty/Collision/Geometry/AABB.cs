@@ -3,8 +3,10 @@ using System.Runtime.CompilerServices;
 using Lockstep.Math;
 using static Lockstep.Math.LMath;
 using Point2D = Lockstep.Math.LVector2;
+using MemoryPack;
 
 namespace Lockstep.Collision {
+    [MemoryPackable]
     [System.Serializable]
     public partial class AABB : BaseShape {
         public override EColType ColType {
@@ -39,6 +41,7 @@ namespace Lockstep.Collision {
         }
 
 
+        [MemoryPackConstructor]
         public AABB(){ }
 
         public static AABB FromOBB(OBB obb){

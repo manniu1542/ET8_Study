@@ -19,8 +19,8 @@ namespace ET
     [MemoryPackable]
     public partial class LSUnit : LSEntity, IAwake<long, int>, ISerializeToEntity, IDestroy
     {
-        /// <summary>所属玩家（LSPlayer 的 Entity.Id）</summary>
-        public long PlayerId { get; set; }
+        /// <summary>所属阵营id（默认使用玩家id。中立单位用0）</summary>
+        public long TeamId { get; set; }
 
         /// <summary>配置 Id：决定这是一个建筑、士兵还是子弹</summary>
         public int ConfigId { get; set; }

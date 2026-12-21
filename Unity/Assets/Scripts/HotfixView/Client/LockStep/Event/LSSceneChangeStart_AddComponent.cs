@@ -39,7 +39,10 @@ namespace ET.Client
                 "ResourceDisplay",
                 "NResourceGenerator",
                 "NUnitBase",
+                "NMeleeMilitaryUnit",
+                "NRangedMilitaryUnit",
                 "UnitSpawner",
+                "NProjectile",
                 "Ground",
                 "Wall",
                 "SelectionBoxCanvas",
@@ -48,10 +51,10 @@ namespace ET.Client
                 "GameOverDisplay",
                 "Minimap",
                 "HealthBarCanvas",
-                "MeleeMilitaryUnit",
+          
                 "MeleeProjectile",
-                "Projectile",
-                "RangedMilitaryUnit",
+            
+                
                 "Unit",
             };
 

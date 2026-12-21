@@ -8,6 +8,7 @@ namespace ET.Client
         // 场景切换协程
         public static async ETTask SceneChangeTo(Scene root, string sceneName, long sceneInstanceId)
         {
+            LSLobbyButtonTextHelper.SetText?.Invoke("加载中");
             root.RemoveComponent<Room>();
 
             Room room = root.AddComponentWithId<Room>(sceneInstanceId);

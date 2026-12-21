@@ -2,7 +2,7 @@ namespace ET
 {
     public static class LSConstValue
     {
-        public const bool IsDebugLS = false;
+        public const bool IsDebugLS = true;
 
         /// <summary>
         /// 匹配的人数

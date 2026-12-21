@@ -1,4 +1,5 @@
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Collision
 {
@@ -18,6 +19,7 @@ namespace Lockstep.Collision
         Polygon,
         EnumCount,
     }
+    [MemoryPackable]
     [System.Serializable]
     public partial class BaseShape
     {

@@ -8,7 +8,12 @@
     public struct LSSceneInitFinish
     {
     }
-    
+
+    public static class LSLobbyButtonTextHelper
+    {
+        public static System.Action<string> SetText;
+    }
+
   
     
 }

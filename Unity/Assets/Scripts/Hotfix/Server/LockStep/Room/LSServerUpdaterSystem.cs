@@ -31,8 +31,7 @@ namespace ET.Server
             OneFrameInputs oneFrameInputs = self.GetOneFrameMessage(frame);
             ++room.AuthorityFrame;
 
-            self.FakeMessageInjection(ref oneFrameInputs);
-
+         
             OneFrameInputs sendInput = OneFrameInputs.Create();
 
             oneFrameInputs.CopyTo(sendInput);
@@ -44,29 +43,7 @@ namespace ET.Server
             room.Update(oneFrameInputs);
         }
 
-        /// <summary>
-        ///    伪造消息插入！！
-        /// </summary>
-        /// <param name="self"></param>
-        /// <param name="oneFrameInputs"></param>
-        public static void FakeMessageInjection(this LSServerUpdater self, ref OneFrameInputs oneFrameInputs)
-        {
-            Room room = self.GetParent<Room>();
-            if (room.AuthorityFrame == -1)
-            {
-                var tt = LSInput.GetNewInput();
-                tt.Add(new OneInput()
-                {
-                    CommandType = LSCommandType.CreateUnit,
-                    ConfigID = 1,
-                    V3Position = new LVector3(),
-                });
-                foreach (long roomPlayerId in room.PlayerIds)
-                {
-                    oneFrameInputs.Inputs[roomPlayerId] = tt;
-                }
-            }
-        }
+      
 
         /// <summary>
         /// 获取这一帧服务器收集到的所有输入。

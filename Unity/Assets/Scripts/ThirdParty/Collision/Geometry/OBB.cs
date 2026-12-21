@@ -1,8 +1,10 @@
 using Lockstep.Math;
+using MemoryPack;
 using static Lockstep.Math.LMath;
 
 namespace Lockstep.Collision
 {
+    [MemoryPackable]
     [System.Serializable]
     public partial class OBB : BaseShape
 

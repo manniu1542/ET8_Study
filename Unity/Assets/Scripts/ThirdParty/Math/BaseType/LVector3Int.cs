@@ -8,13 +8,15 @@
 
 using System;
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Math {
+    [MemoryPackable]
     [System.Serializable]
     /// <summary>
     ///   <para>Representation of 3D vectors and points using integers.</para>
     /// </summary>
-    public struct LVector3Int : IEquatable<LVector3Int> {
+    public partial struct LVector3Int : IEquatable<LVector3Int> {
         public class Mathf {
             /// <summary>
             ///   <para>Returns the smallest of two or more values.</para>

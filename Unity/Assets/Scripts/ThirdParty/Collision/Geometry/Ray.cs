@@ -1,7 +1,9 @@
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Collision
 {
+    [MemoryPackable]
     [System.Serializable]
     public partial class Ray : BaseShape
     {
@@ -23,6 +25,7 @@ namespace Lockstep.Collision
         /// </summary>
         public LVector3 d;
 
+        [MemoryPackConstructor]
         public Ray()
         {
         }

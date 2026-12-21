@@ -38,7 +38,8 @@ namespace ET
             self.CurHp = 0;
         }
 
-        public static void Damage(LSHealthComponent self, int damage)
+  
+        public static void Damage(this LSHealthComponent self, int damage)
         {
             if (self == null || self.IsDead || damage <= 0)
             {

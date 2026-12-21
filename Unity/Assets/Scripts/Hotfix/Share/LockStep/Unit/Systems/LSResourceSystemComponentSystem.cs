@@ -15,17 +15,22 @@ namespace ET
         private static void LSUpdate(this LSResourceSystemComponent self)
         {
             LSWorld world = self.LSWorld();
-            LSUnitComponent unitComponent = world.GetComponent<LSUnitComponent>();
+        
             LSPlayerComponent playerComponent = world.GetComponent<LSPlayerComponent>();
-            if (unitComponent == null || playerComponent == null)
+            if ( self.scrLSUnitCpt == null || playerComponent == null)
             {
                 return;
             }
-
-            foreach (long id in unitComponent.Children.Keys)
+            var soldierIds = self.scrLSUnitCpt.GetAllTypeUnitFromType(LSUnitType.Build);
+            if (soldierIds == null)
             {
-                LSUnit building = unitComponent.GetChild<LSUnit>(id);
-                if (building == null&&building.IsDead)
+                return;
+            }
+          
+            foreach (long id in soldierIds)
+            {
+                LSUnit building =  self.scrLSUnitCpt.GetUnitNotDeath(id);
+                if (building == null)//刷新建筑的id
                 {
                     continue;
                 }
@@ -42,7 +47,7 @@ namespace ET
                 }
 
                 gen.TimerFrame = 0;
-                LSPlayer owner = playerComponent.GetChild<LSPlayer>(building.PlayerId);
+                LSPlayer owner = playerComponent.GetChild<LSPlayer>(building.TeamId);
                 if (owner != null)
                 {
                     owner.AddRes(gen.AmountPerInterval);

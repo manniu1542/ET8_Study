@@ -7,5 +7,8 @@ namespace ET
     [MemoryPackable]
     public partial class LSCombatSystemComponent : LSEntity, IAwake, ISerializeToEntity, ILSUpdate
     {
+        
+        
+        
     }
 }

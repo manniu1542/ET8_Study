@@ -1,3 +1,5 @@
+using Lockstep.Math;
+
 namespace ET
 {
     [EntitySystemOf(typeof(LSSpawnerUnitComponent))]
@@ -13,10 +15,12 @@ namespace ET
 
             public override void InitBuild(LSSpawnerUnitComponent cpt, LSUnitCreateInfo info, BuildConfig config)
             {
-                cpt.SpawnUnitConfigId = config.SpawnerUnit;
-                cpt.SpawnIntervalFrame = config.SpawnerInterval;
+                cpt.ProduceConfigId = config.SpawnerUnit;
+                cpt.ProduceIntervalFrame = config.SpawnerInterval;
                 cpt.TimerFrame = 0;
                 cpt.QueueCount = 0;
+                int targetPos = (int)((config.scaleX / 2f + 1) * 1000);
+                cpt.GatherPoint = info.V3Pos + new LVector3(new LFloat(string.Empty,targetPos), LFloat.zero, LFloat.zero);
             }
         }
 
@@ -28,13 +32,14 @@ namespace ET
         [EntitySystem]
         private static void Destroy(this LSSpawnerUnitComponent self)
         {
-            self.SpawnUnitConfigId = 0;
-            self.SpawnIntervalFrame = 0;
+            self.ProduceConfigId = 0;
+            self.ProduceIntervalFrame = 0;
             self.TimerFrame = 0;
             self.QueueCount = 0;
-            self.GatherPoint = default;
+            self.GatherPoint = LVector3.zero;
         }
 
+        /// <summary>向生产队列追加 count 个待生产单位。</summary>
         public static void Enqueue(this LSSpawnerUnitComponent self, int count = 1)
         {
             if (self == null || count <= 0)
@@ -45,15 +50,16 @@ namespace ET
             self.QueueCount += count;
         }
 
+        /// <summary>推进一帧计时；返回 true 表示本帧完成一个单位的生产。</summary>
         public static bool TryTick(this LSSpawnerUnitComponent self)
         {
-            if (self == null || self.QueueCount <= 0 || self.SpawnIntervalFrame <= 0)
+            if (self == null || self.QueueCount <= 0 || self.ProduceIntervalFrame <= 0)
             {
                 return false;
             }
 
             ++self.TimerFrame;
-            if (self.TimerFrame < self.SpawnIntervalFrame)
+            if (self.TimerFrame < self.ProduceIntervalFrame)
             {
                 return false;
             }

@@ -63,7 +63,7 @@ namespace ET.Client
                 }
 
                 frameMessage.Input = self.Input;
-                // if (frameMessage.Input.listInput != null && frameMessage.Input.listInput.Length > 0)
+                 if (frameMessage.Input.listInput != null && frameMessage.Input.listInput.Length > 0)
                     LSLog.Warning(room.LSWorld, $"客户端推送的输入信息：" + self.Input);
                 root.GetComponent<ClientSenderComponent>().Send(frameMessage);
 

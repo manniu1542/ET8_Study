@@ -65,7 +65,7 @@ namespace ET
 		public string Name { get; set; }
 		/// <summary>资源名</summary>
 		public string Res { get; set; }
-		/// <summary>移动速度</summary>
+		/// <summary>移动速度1帧移动多少</summary>
 		public int MoveSpeed { get; set; }
 		/// <summary>血量</summary>
 		public int HP { get; set; }
@@ -75,6 +75,10 @@ namespace ET
 		public int AttackInterval { get; set; }
 		/// <summary>生产价值</summary>
 		public int CreateValue { get; set; }
+		/// <summary>攻击的Unit</summary>
+		public int AttackUnit { get; set; }
+		/// <summary>攻击范围</summary>
+		public int AttackRange { get; set; }
 		/// <summary>玩家初始点（x,y交替）</summary>
 		public int[] PlayerInitPos { get; set; }
 

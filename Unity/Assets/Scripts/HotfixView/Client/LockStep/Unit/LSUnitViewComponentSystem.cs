@@ -7,7 +7,7 @@ using ZHFSM;
 namespace ET.Client
 {
     [Event(SceneType.LockStepClient)]
-    public class LSMapComponentUnitEvent_Create : AEvent<LSWorld, UnitEvent_Create>
+    public class LSUnitViewComponentUnitEvent_Create : AEvent<LSWorld, UnitEvent_Create>
     {
         protected override async ETTask Run(LSWorld root, UnitEvent_Create args)
         {
@@ -23,7 +23,23 @@ namespace ET.Client
             await ETTask.CompletedTask;
         }
     }
-
+    [Event(SceneType.LockStepClient)]
+    public class LSUnitViewComponentUnitEvent_Destroy : AEvent<LSWorld, UnitEvent_Destroy>
+    {
+        protected override async ETTask Run(LSWorld root, UnitEvent_Destroy args)
+        {
+            LSLog.Error(root,"客户端收到销毁单位！");
+            Room room = root.Parent?.Room();
+            LSUnitViewComponent uvcpt = room?.GetComponent<LSUnitViewComponent>();
+            if (uvcpt == null)
+            {
+                return; // 初始单位在 Room.Init 阶段创建，此时 View 组件尚未挂载，InitAsync 会补齐
+            }
+          
+            uvcpt.DeleteLSUnit(args.unitId);
+            await ETTask.CompletedTask;
+        }
+    }
     [EntitySystemOf(typeof(LSUnitViewComponent))]
     [FriendOfAttribute(typeof(ET.LSUnitViewComponent))]
     public static partial class LSUnitViewComponentSystem
@@ -85,7 +101,8 @@ namespace ET.Client
         public static void AddNewLSUnit(this LSUnitViewComponent self, long unitId)
         {
             LSUnitComponent lsUnitComponent = self.Room().LSWorld.GetComponent<LSUnitComponent>();
-            LSUnit LSUnit = lsUnitComponent.GetChild<LSUnit>(unitId);
+            LSUnit LSUnit = lsUnitComponent.GetUnitNotDeath(unitId);
+            if(LSUnit==null)return;
             LSUnitView lsview = self.AddChildWithId<LSUnitView, LSUnit>(unitId, LSUnit, true);
              
             foreach (string scr in LSUnit.Config.arrViewScr)
@@ -101,5 +118,14 @@ namespace ET.Client
        
             }
         }
+
+        public static void DeleteLSUnit(this LSUnitViewComponent self, long unitId)
+        {
+            // LSUnitComponent lsUnitComponent = self.Room().LSWorld.GetComponent<LSUnitComponent>();
+            // LSUnit LSUnit = lsUnitComponent.GetUnit(unitId);
+            self.RemoveChild(unitId);
+            
+        }
+
     }
 }

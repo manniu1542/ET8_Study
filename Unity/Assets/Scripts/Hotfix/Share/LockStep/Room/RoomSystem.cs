@@ -24,7 +24,7 @@ namespace ET
             self.PredictionFrame = frame;
             self.Replay.UnitInfos = unitInfos;
             //帧缓存的（运行时缓存，数据快照，比对哈希）
-            self.FrameBuffer = new FrameBuffer(frame);
+            self.FrameBuffer = new FrameBuffer(self,frame);
             //让同步更加平缓的计时器，默认客户端使用 最短的计时器进行追帧
 
             self.FixedTimeCounter = new FixedTimeCounter(self.StartTime, 0, LSConstValue.UpdateInterval);
@@ -51,18 +51,18 @@ namespace ET
             lsWorld.AddComponent<BuffComponent>();
             lsWorld.AddComponent<SkillComponent>();
             lsWorld.AddComponentWithId<FrameTimerComponent>(LSUpdaterOrlderConst.FrameTimerComponent);
-            lsWorld.AddComponentWithId<LSWorldCollisionComponent>(LSUpdaterOrlderConst.WorldCollisionComponent);
 
             // RTS 战场实体容器 + 创建/销毁组件 + 世界级驱动系统（按固定 Id 保证帧更新顺序）
             lsWorld.AddComponent<LSUnitComponent>();
             var lsUnitCreate = lsWorld.AddComponentWithId<LSUnitCreatorComponent>(LSUpdaterOrlderConst.LSUnitCreatorComponent);
-            lsWorld.AddComponentWithId<LSProductionSystemComponent>(LSUpdaterOrlderConst.LSProductionSystemComponent);
+            lsWorld.AddComponentWithId<LSSpawnerUnitSystemComponent>(LSUpdaterOrlderConst.LSSpawnerUnitSystemComponent);
             lsWorld.AddComponentWithId<LSResourceSystemComponent>(LSUpdaterOrlderConst.LSResourceSystemComponent);
             lsWorld.AddComponentWithId<LSMoveSystemComponent>(LSUpdaterOrlderConst.LSMoveSystemComponent);
             lsWorld.AddComponentWithId<LSCombatSystemComponent>(LSUpdaterOrlderConst.LSCombatSystemComponent);
             lsWorld.AddComponentWithId<LSProjectileSystemComponent>(LSUpdaterOrlderConst.LSProjectileSystemComponent);
             lsWorld.AddComponentWithId<LSGameStateComponent>(LSUpdaterOrlderConst.LSGameStateSystemComponent);
             lsWorld.AddComponentWithId<LSUnitDestroyComponent>(LSUpdaterOrlderConst.LSUnitDestroyComponent);
+            lsWorld.AddComponentWithId<LSWorldCollisionComponent>(LSUpdaterOrlderConst.WorldCollisionComponent);
 
             //初始化玩家所有角色
             for (int i = 0; i < unitInfos.Count; ++i)
@@ -71,10 +71,43 @@ namespace ET
                 lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
                 {
                     ConfigId = 1,
-                    PlayerId = unitInfo.PlayerId,
-                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[i], 0L,mapCpt.mapConfig.PlayerInitPos[i + 1]),
-                }, true);
+                    TemId = unitInfo.PlayerId,
+                    V3Pos = new LVector3(mapCpt.mapConfig.PlayerInitPos[i], 0L, mapCpt.mapConfig.PlayerInitPos[i + 1]),
+                    IsFree = true,
+                });
             }
+
+            int idxPlayerNone = unitInfos.Count + 1;
+            lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
+            {
+                ConfigId = 2,
+                TemId = (int)LSPlayerType.None,
+                V3Pos =
+                        new LVector3(mapCpt.mapConfig.PlayerInitPos[idxPlayerNone], 0L,
+                            mapCpt.mapConfig.PlayerInitPos[idxPlayerNone + 1]),
+                IsFree = true,
+            });
+            long parentid = 12;
+            lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
+            {
+                ConfigId = 51,
+                TemId = (int)LSPlayerType.None,
+                V3Pos =
+                        new LVector3(mapCpt.mapConfig.PlayerInitPos[idxPlayerNone] + 2, 0L,
+                            mapCpt.mapConfig.PlayerInitPos[idxPlayerNone + 1] + 2),
+                IsFree = true,
+                ParentUnitId = parentid,
+            });
+            lsUnitCreate.CreateUnit(new LSUnitCreateInfo()
+            {
+                ConfigId = 50,
+                TemId = (int)LSPlayerType.None,
+                V3Pos =
+                        new LVector3(mapCpt.mapConfig.PlayerInitPos[idxPlayerNone] - 2, 0L,
+                            mapCpt.mapConfig.PlayerInitPos[idxPlayerNone + 1] - 2),
+                IsFree = true,
+                ParentUnitId =parentid,
+            });
         }
 
         /// <summary>

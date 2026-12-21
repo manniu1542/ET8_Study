@@ -28,6 +28,7 @@ namespace ET.Server
                 LockStepPlayerInfo lockStepUnitInfo = LockStepPlayerInfo.Create();
                 lockStepUnitInfo.PlayerId = rp.Id;
                 lockStepUnitInfo.ResourcesCount = 240;
+                lockStepUnitInfo.IsAlive = true;
                 room2CStart.PlayerInfo.Add(lockStepUnitInfo);
             }
 

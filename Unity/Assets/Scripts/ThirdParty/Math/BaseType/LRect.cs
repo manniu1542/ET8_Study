@@ -1,9 +1,11 @@
 //https://github.com/JiepengTan/LockstepMath
 
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.UnsafeCollision2D {
-    public struct LRect {
+    [MemoryPackable]
+    public partial struct LRect {
         public LFloat x;
         public LFloat y;
         public LFloat xMax;

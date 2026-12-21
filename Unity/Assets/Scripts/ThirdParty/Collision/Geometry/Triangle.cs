@@ -1,8 +1,10 @@
 using Lockstep.Math;
 using static Lockstep.Math.LMath;
 using Point2D = Lockstep.Math.LVector2;
+using MemoryPack;
 
 namespace Lockstep.Collision {
+    [MemoryPackable]
     [System.Serializable]
     public partial class Triangle : BaseShape {
         public LVector3 a;
@@ -22,7 +24,8 @@ namespace Lockstep.Collision {
     }
     
     
-    public class SAABB {
+    [MemoryPackable]
+    public partial class SAABB {
         public LVector3 min;
         public LVector3 max;
     }
@@ -30,7 +33,8 @@ namespace Lockstep.Collision {
     /// <summary>
     /// 结构体 方便 内存紧凑
     /// </summary>
-    public struct STriangle {
+    [MemoryPackable]
+    public partial struct STriangle {
         public LVector3 a;
         public LVector3 b;
         public LVector3 c;

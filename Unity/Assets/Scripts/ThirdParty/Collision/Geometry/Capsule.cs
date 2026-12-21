@@ -1,10 +1,16 @@
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Collision
 {
+    [MemoryPackable]
     [System.Serializable]
     public partial class Capsule : BaseShape {
         public override EColType ColType => EColType.Capsule;
+
+        [MemoryPackConstructor]
+        public Capsule() : base() {
+        }
 
         public Capsule(LVector3 c, LVector3 hDir, LFloat r) : base(){
             this.c = c;

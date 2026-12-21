@@ -1,7 +1,9 @@
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Collision
 {
+    [MemoryPackable]
     [System.Serializable]
     /// <summary>
     /// 碰撞网格  建议仅在静态情况下使用

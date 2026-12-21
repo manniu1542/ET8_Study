@@ -3,10 +3,12 @@
 using System;
 using System.Runtime.CompilerServices;
 using Lockstep.Math;
+using MemoryPack;
 
 namespace Lockstep.Math {
+    [MemoryPackable]
     [Serializable]
-    public struct LFloat : IEquatable<LFloat>, IComparable<LFloat> {
+    public partial struct LFloat : IEquatable<LFloat>, IComparable<LFloat> {
         public const long Precision = 1000000L;
         public const long RateOfOldPrecision = Precision / 1000L;
         public const long HalfPrecision = Precision / 2L;

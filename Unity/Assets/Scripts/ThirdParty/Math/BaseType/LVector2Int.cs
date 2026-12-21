@@ -7,10 +7,12 @@
 
 using Lockstep.Math;
 using System;
+using MemoryPack;
 
 namespace Lockstep.Math  {
+    [MemoryPackable]
     [System.Serializable]
-    public struct LVector2Int : IEquatable<LVector2Int> {
+    public partial struct LVector2Int : IEquatable<LVector2Int> {
         public class Mathf {
             /// <summary>
             ///   <para>Returns the smallest of two or more values.</para>

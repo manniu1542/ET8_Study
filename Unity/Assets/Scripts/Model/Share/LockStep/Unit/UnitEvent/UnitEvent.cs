@@ -22,7 +22,7 @@ namespace ET
     }
     public struct UnitEvent_Create
     {
-        public long playerId;
+        public long TeamId;
         public long unitId;
         public LSUnitType type;
         public LVector3 V3Pos;
@@ -30,7 +30,11 @@ namespace ET
     }
     public struct UnitEvent_Destroy
     {
+        public long TeamId;
         public long unitId;
+        public LSUnitType type;
+        public LVector3 V3Pos;
+        public int ConfigId;
     }
     public struct UnitEvent_AddDestroy
     {

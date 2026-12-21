@@ -77,15 +77,17 @@ namespace ET.Client
             //
             long myId = room.Root().GetComponent<PlayerComponent>().MyId;
             LSPlayer player = room.LSWorld.GetComponent<LSPlayerComponent>().GetChild<LSPlayer>(myId);
-            if (player != null && player.listBuilds != null && player.listBuilds.Count > 0)
+            if (player != null && player.listBuildIds != null)
             {
-                long buildId = player.listBuilds[0];
-                LSUnit buildUnit = room.LSWorld.GetComponent<LSUnitComponent>().GetChild<LSUnit>(buildId);
-                LSTransformComponent buildTransform = buildUnit?.GetComponent<LSTransformComponent>();
-                if (buildTransform != null)
+                foreach (long buildId in player.listBuildIds)
                 {
-                    camera.transform.position = new Vector3(buildTransform.Position.x.ToFloat(), 0, buildTransform.Position.z.ToFloat());
-                    ;
+                    LSUnit buildUnit = room.LSWorld.GetComponent<LSUnitComponent>().GetChild<LSUnit>(buildId);
+                    LSTransformComponent buildTransform = buildUnit?.GetComponent<LSTransformComponent>();
+                    if (buildTransform != null)
+                    {
+                        camera.transform.position = new Vector3(buildTransform.Position.x.ToFloat(), 0, buildTransform.Position.z.ToFloat());
+                    }
+                    break;
                 }
             }
         }

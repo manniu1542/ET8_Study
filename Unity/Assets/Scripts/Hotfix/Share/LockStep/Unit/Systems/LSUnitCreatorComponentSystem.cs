@@ -44,7 +44,7 @@ namespace ET
             {
                 var info = self.QueueCreateInfos.Dequeue();
 
-                if (playerCpt.GetChild<LSPlayer>(info.PlayerId).IsAlive)
+                if (info.TemId != (int)LSPlayerType.None && !playerCpt.GetChild<LSPlayer>(info.TemId).IsAlive)
                     continue;
 
                 self.CreateUnit(info);
@@ -58,25 +58,21 @@ namespace ET
 
         public static void AddQueueCreateUnit(this LSUnitCreatorComponent self, ref OneInput input, long playerId)
         {
-            // if(input.CommandType == LSCommandType.ProduceUnit)
-            // LSUnitComponent lsUnitComponent = self.LSWorld().GetComponent<LSUnitComponent>();
-            // var targetUid = lsUnitComponent.GetChild<LSUnit>(input.TargetUnitId);
-            // var pos = targetUid.GetComponent<LSTransformComponent>().Position;
-            self.AddQueueCreateUnit(new LSUnitCreateInfo()
+           self.AddQueueCreateUnit(new LSUnitCreateInfo()
             {
-                PlayerId = playerId,
+                TemId = playerId,
                 ConfigId = input.ConfigID,
 
                 ParentUnitId = input.ParentUnitId,
                 V3Pos = input.V3Position,
+                V3TargetPos = input.V3TargetPos,
             });
         }
 
-        public static void CreateUnit(this LSUnitCreatorComponent self, LSUnitCreateInfo unitCreateInfo, bool isFree = false)
+        public static void CreateUnit(this LSUnitCreatorComponent self, LSUnitCreateInfo unitCreateInfo)
         {
             LSLog.Error(self.LSWorld(), "推送了创建UnitEvent_Create");
-            //TODO: 1.判断该位置有建筑了，就不再创建建筑，  2.目标已经死亡，子弹不在发射。玩家是否存活
-
+         
             LSUnitType type = (LSUnitType)UnitConfigCategory.Instance.Get(unitCreateInfo.ConfigId).Type;
 
             //判断创建的条件：
@@ -86,13 +82,6 @@ namespace ET
             LSUnitComponent lsUnitComponent = world.GetComponent<LSUnitComponent>();
             LSMapComponent lsMapComponent = world.GetComponent<LSMapComponent>();
             LSPlayerComponent lsPlayerComponent = world.GetComponent<LSPlayerComponent>();
-
-            var lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(unitCreateInfo.PlayerId);
-            if (lsPlayer.IsAlive)
-            {
-                Log.Debug("角色已阵亡，单位全部取消创建");
-                return;
-            }
 
             if (type == LSUnitType.Build)
             {
@@ -106,14 +95,11 @@ namespace ET
                     return;
                 }
 
-                if (lsUnitComponent.GetChild<LSUnit>(unitCreateInfo.ParentUnitId) == null)
-                {
-                    Log.Debug("子弹不需要创建了，发射点没有了。");
-                    return;
-                }
                 //需要扣费。
-                if (!isFree)
+                if (!unitCreateInfo.IsFree)
                 {
+                    var lsPlayer = lsPlayerComponent.GetChild<LSPlayer>(unitCreateInfo.TemId);
+
                     int cost = GetCreateCost(unitCreateInfo.ConfigId, type);
                     if (!lsPlayer.CostRes(cost))
                     {
@@ -126,11 +112,26 @@ namespace ET
                     }
                 }
             }
-
-    
+            else if (type == LSUnitType.Soloder )
+            {
+               
+                if ( lsUnitComponent.GetUnitNotDeath(unitCreateInfo.ParentUnitId) == null)
+                {
+                    Log.Debug("士兵不需要创建了，父级单位没有！");
+                    return;
+                }
+            }
+            else if (type == LSUnitType.Bullet)
+            {
+                if ( lsUnitComponent.GetUnitNotDeath(unitCreateInfo.ParentUnitId) == null)
+                {
+                    Log.Debug("子弹不需要创建了，发射点没有了。");
+                    return;
+                }
+            }
 
             //实际创建
-            LSUnit unit = lsUnitComponent.AddChild<LSUnit, long, int>(unitCreateInfo.PlayerId, unitCreateInfo.ConfigId, true);
+            LSUnit unit = lsUnitComponent.AddUnit(unitCreateInfo.TemId, unitCreateInfo.ConfigId, type);
             UnitConfig unitConfig = UnitConfigCategory.Instance.Get(unitCreateInfo.ConfigId);
             foreach (var scr in unitConfig.arrScr)
             {
@@ -144,9 +145,10 @@ namespace ET
                 }
             }
 
+
             EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Create()
             {
-                playerId = unitCreateInfo.PlayerId,
+                TeamId = unitCreateInfo.TemId,
                 unitId = unit.Id,
                 type = type,
                 ConfigId = unitCreateInfo.ConfigId,

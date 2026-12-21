@@ -6,7 +6,7 @@ namespace ET
     /// <summary>攻击组件：挂在可攻击的 LSUnit 上。</summary>
     [ComponentOf(typeof(LSUnit))]
     [MemoryPackable]
-    public partial class LSAttackComponent : LSEntity, IAwake, ISerializeToEntity
+    public partial class LSAttackComponent : LSEntity, IAwake, ISerializeToEntity,IDestroy
     {
         /// <summary>射程</summary>
         public LFloat AttackRange { get; set; }

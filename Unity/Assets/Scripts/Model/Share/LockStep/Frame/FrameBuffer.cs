@@ -22,13 +22,15 @@ namespace ET
         // 每一帧对应的哈希值（用于帧校验、防止不同步） idex表示帧号，存储的是真快照的 字节流数据的缓存。byte[]得到该帧的哈希值。该帧输入的唯一值。
         private readonly List<long> hashs;
 
+        private Room roomDebug;
         /// <summary>
         /// 构造函数
         /// </summary>
         /// <param name="frame">起始帧号</param>
         /// <param name="capacity"></param>
-        public FrameBuffer(int frame = -1, int capacity = LSConstValue.FrameBufferFrameSize)
+        public FrameBuffer(Room roomDebug,int frame = -1, int capacity = LSConstValue.FrameBufferFrameSize)
         {
+            this.roomDebug = roomDebug;
             //使求余可以达成环形      不-1  就会造成 （++this.MaxFrame） % capacity  有bug
             this.MaxFrame = frame + capacity  ;
 
@@ -94,8 +96,9 @@ namespace ET
         {
             if (!CheckFrame(frame))
             {
-                
-                throw new Exception($"frame out: {frame}, maxframe: {this.MaxFrame}");
+                //1.造成的原因大概是本地逻辑帧不运行造成的bug，可能是在这之前就报错了。
+                LSLog.Error(this.roomDebug.LSWorld,"超过设定上限缓存最大帧了,可能是本地逻辑帧不运行，或者异端的消息帧远大于本地帧了需要进行重连操作！");
+                // throw new Exception($"frame out: {frame}, maxframe: {this.MaxFrame}");
             }
         }
 

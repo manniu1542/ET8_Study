@@ -13,7 +13,7 @@ namespace ET
         public bool IsDead
         {
             get
-            {
+            { 
                 return this.CurHp <= 0;
             }
         }
