@@ -5,5 +5,5 @@
 [4, {"_t":"UnitConfig","_id":4,"Name":"资源刷新建筑","Type":0,"Res":"NResourceGenerator","arrScr":["Transform","Health","Collider","ResGenerator"],"arrViewScr":["Collider","Health","ResGenerator","Selectable"]}],
 [50, {"_t":"UnitConfig","_id":50,"Name":"近战","Type":1,"Res":"NMeleeMilitaryUnit","arrScr":["Transform","Health","Collider","Move","Target"],"arrViewScr":["Collider","Health","Move","Selectable"]}],
 [51, {"_t":"UnitConfig","_id":51,"Name":"远程","Type":1,"Res":"NRangedMilitaryUnit","arrScr":["Transform","Health","Collider","Move","Attack","Target"],"arrViewScr":["Collider","Health","Move","Selectable"]}],
-[100, {"_t":"UnitConfig","_id":100,"Name":"子弹","Type":2,"Res":"NProjectile","arrScr":["Transform","Collider","Projectile","Target"],"arrViewScr":["Collider","Move"]}],
+[100, {"_t":"UnitConfig","_id":100,"Name":"子弹","Type":2,"Res":"NProjectile","arrScr":["Transform","Collider","Projectile","Target","LifeTime"],"arrViewScr":["Collider","Move"]}],
 ]}

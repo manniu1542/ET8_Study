@@ -30,16 +30,16 @@ namespace ET
         [LSEntitySystem]
         private static void LSUpdate(this LSCombatSystemComponent self)
         {
-            LSWorld world = self.LSWorld();
-            LSUnitComponent unitComponent = world.GetComponent<LSUnitComponent>();
+     
+            LSUnitComponent unitComponent = self.scrLSUnitCpt;
             if (unitComponent == null)
             {
                 return;
             }
 
-            int frame = world.Frame;
-            using var idList = ListComponent<long>.Create();
-            idList.AddRange(unitComponent.Children.Keys);
+            int frame = self.LSWorld().Frame;
+
+            var idList = unitComponent.GetAllTypeUnitFromType(LSUnitType.Soloder);
             foreach (long id in idList)
             {
                 LSUnit attacker = unitComponent.GetChild<LSUnit>(id);
@@ -68,46 +68,51 @@ namespace ET
                 LFloat distance = (targetTransform.Position - attackerTransform.Position).magnitude;
                 if (distance > attack.AttackRange)
                 {
-                    // 超出射程：追击目标，交给 LSMoveSystemComponentSystem 下一帧直移。
-                    LSMoveComponent move = attacker.GetComponent<LSMoveComponent>();
-                    if (move != null)
-                    {
-                        move.Path?.Clear();
-                        move.PathIndex = 0;
-                        move.TargetPosition = targetTransform.Position;
-                        move.HasTarget = true;
-                    }
+                    // 追击已在 Attack 命令时设置，这里只等待进入射程
                     continue;
                 }
 
-                // 进入射程：停止移动。
-                LSMoveComponent attackerMove = attacker.GetComponent<LSMoveComponent>();
-                if (attackerMove != null)
+                // 移动中进入射程：停止移动，切换到攻击状态
+                LSMoveComponent move = attacker.GetComponent<LSMoveComponent>();
+                if (move != null && move.HasTarget)
                 {
-                    attackerMove.HasTarget = false;
-                    attackerMove.IsMoving = false;
-                    attackerMove.Path?.Clear();
+                    StopMove(move);
                 }
 
-                if (frame - attack.LastAttackFrame < attack.AttackIntervalFrame)
-                {
-                    continue;
-                }
-                attack.LastAttackFrame = frame;
+                self.TryAttack(attacker, attack, target, targetHealth, targetTransform, frame);
+            }
+        }
 
-                if (attack.ProjectileConfigId > 0)
-                {
-                    self.FireProjectile(attacker, attack, target, targetTransform);
-                }
-                else
-                {
-                    targetHealth.Damage(attack.Damage);
-                }
+        private static void StopMove(LSMoveComponent move)
+        {
+            move.HasTarget = false;
+            move.IsMoving = false;
+            move.Path?.Clear();
+        }
+
+        private static void TryAttack(this LSCombatSystemComponent self, LSUnit attacker, LSAttackComponent attack,
+        LSUnit target, LSHealthComponent targetHealth, LSTransformComponent targetTransform, int frame)
+        {
+            if (frame - attack.LastAttackFrame < attack.AttackIntervalFrame)
+            {
+                return;
+            }
+
+            attack.LastAttackFrame = frame;
+
+            if (attack.ProjectileConfigId > 0)
+            {
+                self.FireProjectile(attacker, attack, target, targetTransform);
+            }
+            else
+            {
+                targetHealth.Damage(attack.Damage);
             }
         }
 
         /// <summary>把一发子弹加入创建队列，下一帧由 LSUnitCreatorComponent 确定性创建。</summary>
-        private static void FireProjectile(this LSCombatSystemComponent self, LSUnit attacker, LSAttackComponent attack, LSUnit target, LSTransformComponent targetTransform)
+        private static void FireProjectile(this LSCombatSystemComponent self, LSUnit attacker, LSAttackComponent attack, LSUnit target,
+        LSTransformComponent targetTransform)
         {
             LSUnitCreatorComponent creator = self.LSWorld().GetComponent<LSUnitCreatorComponent>();
             if (creator == null || !BulletConfigCategory.Instance.Contain(attack.ProjectileConfigId))
@@ -135,12 +140,18 @@ namespace ET
                 return;
             }
 
-            LSUnitComponent unitComponent = self.LSWorld().GetComponent<LSUnitComponent>();
-            if (unitComponent == null || unitComponent.GetUnit(targetUnitId) == null)
+            LSWorld world = self.LSWorld();
+            LSUnitComponent unitComponent = world.GetComponent<LSUnitComponent>();
+            LSUnit targetUnit = unitComponent?.GetUnit(targetUnitId);
+            LSTransformComponent targetTransform = targetUnit?.GetComponent<LSTransformComponent>();
+            LSHealthComponent targetHealth = targetUnit?.GetComponent<LSHealthComponent>();
+            if (unitComponent == null || targetUnit == null || targetUnit.IsDead || targetHealth == null || targetHealth.IsDead ||
+                targetTransform == null)
             {
                 return;
             }
 
+            int frame = world.Frame;
             foreach (long id in unitIds)
             {
                 LSUnit unit = unitComponent.GetUnit(id);
@@ -149,11 +160,39 @@ namespace ET
                     continue;
                 }
 
-                LSTargetComponent target = unit.GetComponent<LSTargetComponent>();
-                if (target != null)
+                LSTargetComponent targetComp = unit.GetComponent<LSTargetComponent>();
+                LSAttackComponent attack = unit.GetComponent<LSAttackComponent>();
+                LSTransformComponent unitTransform = unit.GetComponent<LSTransformComponent>();
+                if (targetComp == null || attack == null || unitTransform == null)
                 {
-                    target.TargetUnitId = targetUnitId;
+                    continue;
                 }
+
+                targetComp.TargetUnitId = targetUnitId;
+
+                LFloat distance = (targetTransform.Position - unitTransform.Position).magnitude;
+                if (distance > attack.AttackRange)
+                {
+                    // 超出射程：设置追击，进入射程后由 LSUpdate 停步并攻击
+                    LSMoveComponent move = unit.GetComponent<LSMoveComponent>();
+                    if (move != null)
+                    {
+                        move.Path?.Clear();
+                        move.PathIndex = 0;
+                        move.TargetPosition = targetTransform.Position;
+                        move.HasTarget = true;
+                    }
+
+                    continue;
+                }
+
+                // 无需移动：停止移动并直接攻击
+                LSMoveComponent attackerMove = unit.GetComponent<LSMoveComponent>();
+                if (attackerMove != null)
+                {
+                    StopMove(attackerMove);
+                }
+
             }
         }
     }

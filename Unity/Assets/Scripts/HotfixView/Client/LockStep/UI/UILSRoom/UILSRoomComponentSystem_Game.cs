@@ -32,6 +32,12 @@ namespace ET.Client
                 self.WarnTip.SetActive(false);
             }
 
+            self.GOGameOver = rc.Get<GameObject>("GameOver");
+            if (self.GOGameOver != null)
+            {
+                self.GOGameOver.SetActive(false);
+            }
+
             self.FPSLastInterval = Time.realtimeSinceStartup;
             self.FPSFrames = 0;
 

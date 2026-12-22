@@ -66,6 +66,10 @@ namespace ET
                 LFloat arc = new LFloat(4) * comp.Height * t * (LFloat.one - t);
                 transform.Position = new LVector3(x, baseY + arc, z);
                 
+                //检测存活组件
+                LSLifeTimeComponent lefeTime = projectile.GetComponent<LSLifeTimeComponent>();
+                lefeTime?.CheckLife();
+
             }
         }
 

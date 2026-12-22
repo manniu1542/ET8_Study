@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DotRecast.Core;
 using Lockstep.Math;
 
 namespace ET
@@ -23,6 +24,7 @@ namespace ET
     [FriendOf(typeof(LSTransformComponent))]
     [EntitySystemOf(typeof(LSUnitDestroyComponent))]
     [LSEntitySystemOf(typeof(LSUnitDestroyComponent))]
+    [FriendOfAttribute(typeof(ET.LSPlayer))]
     public static partial class LSUnitDestroyComponentSystem
     {
         [EntitySystem]
@@ -46,10 +48,11 @@ namespace ET
         [LSEntitySystem]
         private static void LSUpdate(this LSUnitDestroyComponent self)
         {
-            if (self.QueueDestroyUnit == null )
+            if (self.QueueDestroyUnit == null)
             {
                 return;
             }
+
             while (self.QueueDestroyUnit.Count > 0)
             {
                 var unitId = self.QueueDestroyUnit.Dequeue();
@@ -65,18 +68,24 @@ namespace ET
                 int configId = unit.ConfigId;
                 long TeamId = unit.TeamId;
                 LSUnitType unitType = unit.Type;
-            
+
                 EventSystem.Instance.Publish(self.LSWorld(), new UnitEvent_Destroy()
                 {
                     TeamId = TeamId,
                     unitId = unitId,
                     type = unitType,
                     V3Pos = v3pos,
-                    ConfigId =  configId,
+                    ConfigId = configId,
                 });
                 self.scrLSUnitCpt.RemoveUnit(unitId);
             }
-          
+        }
+
+        public static void AddRemovePlayerAllUnit(this LSUnitDestroyComponent self, LSPlayer player)
+        {
+            player.listBuildIds.ForEach(x => { self.AddDestroyUnitQue(x); });
+            player.listSoldierIds.ForEach(x => { self.AddDestroyUnitQue(x); });
+            player.listBulletIds.ForEach(x => { self.AddDestroyUnitQue(x); });
         }
     }
 }

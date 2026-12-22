@@ -4,34 +4,7 @@ namespace ET.Client
 {
     public static partial class LSClientHelper
     {
-        /// <summary>
-        /// 执行回滚 回调方法
-        /// </summary>
-        /// <param name="entity"></param>
-        public static void RunLSRollbackSystem(Entity entity)
-        {
-            if (entity is LSEntity || entity is LSWorld)
-            {
-                LSEntitySystemSingleton.Instance.LSRollback(entity);
-
-                if (entity.ComponentsCount() > 0)
-                {
-                    foreach (var kv in entity.Components)
-                    {
-                        RunLSRollbackSystem(kv.Value);
-                    }
-                }
-
-                if (entity.ChildrenCount() > 0)
-                {
-                    foreach (var kv in entity.Children)
-                    {
-                        RunLSRollbackSystem(kv.Value);
-                    }
-                }
-            }
-        }
-
+        
         /// <summary>
         /// 执行回滚 视图的回调方法
         /// </summary>
@@ -74,7 +47,7 @@ namespace ET.Client
 
             // 回滚到指定的帧快照中 
             room.LSWorld = room.GetLSWorld(SceneType.LockStepClient, frame);
-            RunLSRollbackSystem(room.LSWorld);
+        
             OneFrameInputs authorityFrameInput = frameBuffer.FrameInputs(frame);
             // 执行AuthorityFrame
             room.Update(authorityFrameInput);
@@ -179,7 +152,7 @@ namespace ET.Client
                 LSWorld lsWorld = MemoryPackHelper.Deserialize(typeof(LSWorld), memoryBuffer, 0, memoryBuffer.Length) as LSWorld;
                 room.LSWorld = lsWorld;
                 room.AuthorityFrame = snapshotIndex * LSConstValue.SaveLSWorldFrameCount;
-                RunLSRollbackSystem(room);
+          
             }
 
             room.FixedTimeCounter.Reset(TimeInfo.Instance.ServerFrameTime() - frame * LSConstValue.UpdateInterval, 0);

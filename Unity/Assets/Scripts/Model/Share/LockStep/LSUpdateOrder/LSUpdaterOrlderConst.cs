@@ -5,7 +5,7 @@
     /// </summary>
     public static class LSUpdaterOrlderConst
     {
-        public const long PlayerInput = 0;//玩家是根据玩家的id顺序+基础顺序 ；（0-50）内。
+        public const long PlayerInput = 10;//玩家是根据玩家的id顺序+基础顺序 ；（10-50）内。
         public const long FrameTimerComponent = 1000;
         public const long LSUnitCreatorComponent = 1002;
         public const long LSResourceSystemComponent = 1004;

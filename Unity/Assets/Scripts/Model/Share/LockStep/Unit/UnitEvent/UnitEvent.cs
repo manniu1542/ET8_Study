@@ -40,6 +40,12 @@ namespace ET
     {
         public long unitId;
     }
+    /// <summary>玩家失败事件（由逻辑层发布到 Room，供表现层显示结算 UI）。</summary>
+    public struct LSPlayerResult
+    {
+        public bool IsWin;
+        public long PlayerId;
+    }
     public struct UnitEvent_HpChange
     {
         public long unitId;

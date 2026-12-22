@@ -19,13 +19,13 @@ namespace ET
             switch (args.type)
             {
                 case LSUnitType.Build:
-                    (player.listBuildIds ??= new HashSet<long>()).Add(args.unitId);
+                    (player.listBuildIds ??= new List<long>()).Add(args.unitId);
                     break;
                 case LSUnitType.Soloder:
-                    (player.listSoldierIds ??= new HashSet<long>()).Add(args.unitId);
+                    (player.listSoldierIds ??= new List<long>()).Add(args.unitId);
                     break;
                 case LSUnitType.Bullet:
-                    (player.listBulletIds ??= new HashSet<long>()).Add(args.unitId);
+                    (player.listBulletIds ??= new List<long>()).Add(args.unitId);
                     break;
             }
 
@@ -49,6 +49,7 @@ namespace ET
             {
                 case LSUnitType.Build:
                     player.listBuildIds?.Remove(args.unitId);
+
                     break;
                 case LSUnitType.Soloder:
                     player.listSoldierIds?.Remove(args.unitId);
@@ -73,9 +74,9 @@ namespace ET
             self.Seq = seq;
             self.ResourcesCount = res;
             self.IsAlive = isAlive;
-            self.listBuildIds = new HashSet<long>();
-            self.listSoldierIds = new HashSet<long>();
-            self.listBulletIds = new HashSet<long>();
+            self.listBuildIds = new List<long>();
+            self.listSoldierIds = new List<long>();
+            self.listBulletIds = new List<long>();
         }
 
         [EntitySystem]
@@ -88,7 +89,6 @@ namespace ET
 
         public static bool CostRes(this LSPlayer self, int count)
         {
-           
             if (self.ResourcesCount >= count)
             {
                 self.ResourcesCount -= count;
@@ -97,21 +97,16 @@ namespace ET
             }
 
             return false;
-
         }
+
         public static void AddRes(this LSPlayer self, int count)
         {
-           
-           
-                self.ResourcesCount += count;
-                self.PublishResChanged();
-            
-
-
+            self.ResourcesCount += count;
+            self.PublishResChanged();
         }
+
         public static void PublishResChanged(this LSPlayer self)
         {
-           
             Room room = self.LSWorld().Parent.IScene as Room;
             if (room == null)
             {
@@ -125,6 +120,20 @@ namespace ET
             });
         }
 
+        public static bool IsGameLose(this LSPlayer self)
+        {
+            return self.listBuildIds.Count == 0;
+        }
 
+        public static void SetGameLose(this LSPlayer self)
+        {
+            self.IsFinishGame = true;
+            self.IsAlive = false;
+        }
+        public static void SetGameWin(this LSPlayer self)
+        {
+            self.IsFinishGame = true;
+            self.IsAlive = true;
+        }
     }
 }

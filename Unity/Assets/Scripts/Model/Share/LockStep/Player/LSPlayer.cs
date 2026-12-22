@@ -31,9 +31,9 @@ namespace ET
             set;
         }
     
-        public HashSet<long> listBuildIds;
-        public HashSet<long> listSoldierIds;
-        public HashSet<long> listBulletIds;
+        public List<long> listBuildIds;
+        public List<long> listSoldierIds;
+        public List<long> listBulletIds;
 
         //是否存活（玩家主机地死亡了，玩家投降了）
         public bool IsAlive
@@ -41,6 +41,8 @@ namespace ET
             get;
             set;
         }
+
+        public bool IsFinishGame;
     }
 
 }

@@ -10,9 +10,10 @@ namespace ET
         [EntitySystem]
         private static void Awake(this LSUnitComponent self)
         {
-            self.listBuildIds = new HashSet<long>();
-            self.listSoldierIds = new HashSet<long>();
-            self.listBulletIds = new HashSet<long>();
+           
+            self.listBuildIds =  new List<long>();
+            self.listSoldierIds = new List<long>();
+            self.listBulletIds = new List<long>();
         }
 
         [EntitySystem]
@@ -21,6 +22,7 @@ namespace ET
             self.listBuildIds?.Clear();
             self.listSoldierIds?.Clear();
             self.listBulletIds?.Clear();
+         
         }
 
         public static LSUnit AddUnit(this LSUnitComponent self, long playerId, int configId, LSUnitType type)
@@ -60,13 +62,13 @@ namespace ET
             switch (type)
             {
                 case LSUnitType.Build:
-                    (self.listBuildIds ??= new HashSet<long>()).Add(unitId);
+                    (self.listBuildIds ??= new List<long>()).Add(unitId);
                     break;
                 case LSUnitType.Soloder:
-                    (self.listSoldierIds ??= new HashSet<long>()).Add(unitId);
+                    (self.listSoldierIds ??= new List<long>()).Add(unitId);
                     break;
                 case LSUnitType.Bullet:
-                    (self.listBulletIds ??= new HashSet<long>()).Add(unitId);
+                    (self.listBulletIds ??= new List<long>()).Add(unitId);
                     break;
             }
         }
@@ -86,7 +88,7 @@ namespace ET
                     break;
             }
         }
-        public static HashSet<long> GetAllTypeUnitFromType(this LSUnitComponent self,  LSUnitType type)
+        public static List<long> GetAllTypeUnitFromType(this LSUnitComponent self,  LSUnitType type)
         {
          
             switch (type)

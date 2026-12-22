@@ -67,6 +67,8 @@ namespace ET
 		public int HP { get; set; }
 		/// <summary>移动速度</summary>
 		public int MoveSpeed { get; set; }
+		/// <summary>存活多少帧</summary>
+		public int LiveFrameCount { get; set; }
 		/// <summary>玩家初始点（x,y交替）</summary>
 		public int[] PlayerInitPos { get; set; }
 
