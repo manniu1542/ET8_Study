@@ -68,5 +68,11 @@ namespace ET
             --self.QueueCount;
             return true;
         }
+
+
+        public static void Reset(this LSSpawnerUnitComponent self)
+        {
+            self.TimerFrame = 0;
+        }
     }
 }

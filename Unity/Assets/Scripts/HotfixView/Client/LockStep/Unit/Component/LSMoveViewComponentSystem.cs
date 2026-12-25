@@ -70,21 +70,23 @@ namespace ET.Client
             }
 
             UnityEngine.Vector3 unitPos = lsTransform.Position.ToVector3();
+            UnityEngine.Quaternion unitQua = lsTransform.Rotation.ToQuaternion();
             const float speed = 6f;
+            const float rotateSpeed = 720f;
 
-            if (unitPos != self.Position)
+            if (unitPos != self.Position|| self.Rotation!= unitQua)
             {
                 float distance = (unitPos - self.Position).magnitude;
                 self.totalTime = distance / speed;
                 self.t = 0;
                 self.Position = unitPos;
-                self.Rotation = lsTransform.Rotation.ToQuaternion();
+                self.Rotation = unitQua;
             }
 
             self.t += UnityEngine.Time.deltaTime;
             if (self.totalTime > 0)
             {
-                self.Transform.rotation = UnityEngine.Quaternion.Lerp(self.Transform.rotation, self.Rotation, self.t / 1f);
+                self.Transform.rotation = UnityEngine.Quaternion.RotateTowards(self.Transform.rotation, self.Rotation, rotateSpeed * UnityEngine.Time.deltaTime);
                 self.Transform.position = UnityEngine.Vector3.Lerp(self.Transform.position, self.Position, self.t / self.totalTime);
             }
             else

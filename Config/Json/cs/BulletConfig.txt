@@ -1,3 +1,3 @@
 {"dict": [
-[100, {"_t":"BulletConfig","_id":100,"Res":"Projectile","HP":4,"MoveSpeed":1,"LiveFrameCount":60,"PlayerInitPos":[30,30,-30,-30]}],
+[100, {"_t":"BulletConfig","_id":100,"Res":"Projectile","HP":4,"MoveSpeed":1,"LiveFrameCount":30,"PlayerInitPos":[30,30,-30,-30]}],
 ]}

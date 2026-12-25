@@ -103,18 +103,6 @@ namespace ET
 
             return null;
         }
-        /// <summary>按派生类型收集实体（LSEntity 本身的派生类型即身份）。</summary>
-        public static void Collect<T>(this LSUnitComponent self, List<T> result) where T : LSUnit
-        {
-            result.Clear();
-            foreach (long id in self.Children.Keys)
-            {
-                LSUnit unit = self.GetChild<LSUnit>(id);
-                if (unit is T typed)
-                {
-                    result.Add(typed);
-                }
-            }
-        }
+      
     }
 }

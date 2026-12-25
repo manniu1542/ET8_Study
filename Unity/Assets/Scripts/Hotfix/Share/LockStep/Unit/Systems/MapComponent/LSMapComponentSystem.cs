@@ -69,8 +69,8 @@ namespace ET
         [EntitySystem]
         private static void Deserialize(this ET.LSMapComponent self)
         {
-            LSLog.Error(self.LSWorld(), "进行map的快照还原了！");
-            
+            self.RemoveComponent<AStarPathComponent>();
+            self.pathFinding = self.AddComponentWithId<AStarPathComponent>(self.ScrPathFindingID);
             self.InitMapData();
         }
    

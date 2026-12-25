@@ -17,7 +17,7 @@ namespace ET
         [LSEntitySystem]
         private static void LSUpdate(this LSProjectileSystemComponent self)
         {
-            LSWorld world = self.LSWorld();
+            
             LSUnitComponent unitComponent = self.scrLSUnitCpt;
             if (unitComponent == null)
             {
@@ -65,6 +65,16 @@ namespace ET
                 LFloat baseY = comp.StartPos.y + (comp.TargetPos.y - comp.StartPos.y) * t;
                 LFloat arc = new LFloat(4) * comp.Height * t * (LFloat.one - t);
                 transform.Position = new LVector3(x, baseY + arc, z);
+
+                // 旋转跟随抛物线切线方向（对位置公式求导）
+                LVector3 dir = new LVector3(
+                    comp.TargetPos.x - comp.StartPos.x,
+                    comp.TargetPos.y - comp.StartPos.y + new LFloat(4) * comp.Height * (LFloat.one - new LFloat(2) * t),
+                    comp.TargetPos.z - comp.StartPos.z);
+                if (dir != LVector3.zero)
+                {
+                    transform.Rotation = LQuaternion.LookRotation(dir.normalized);
+                }
                 
                 //检测存活组件
                 LSLifeTimeComponent lefeTime = projectile.GetComponent<LSLifeTimeComponent>();

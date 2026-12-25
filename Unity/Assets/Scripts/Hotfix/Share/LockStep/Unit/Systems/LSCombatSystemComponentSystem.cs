@@ -76,18 +76,26 @@ namespace ET
                 LSMoveComponent move = attacker.GetComponent<LSMoveComponent>();
                 if (move != null && move.HasTarget)
                 {
-                    StopMove(move);
+                    StopMove(move, attackerTransform, targetTransform);
                 }
 
                 self.TryAttack(attacker, attack, target, targetHealth, targetTransform, frame);
             }
         }
 
-        private static void StopMove(LSMoveComponent move)
+        private static void StopMove(LSMoveComponent move, LSTransformComponent attackerTransform,
+        LSTransformComponent targetTransform)
         {
             move.HasTarget = false;
             move.IsMoving = false;
             move.Path?.Clear();
+
+            LVector3 dir = targetTransform.Position - attackerTransform.Position;
+            dir.y = LFloat.zero;
+            if (dir != LVector3.zero)
+            {
+                attackerTransform.Rotation = LQuaternion.LookRotation(dir.normalized);
+            }
         }
 
         private static void TryAttack(this LSCombatSystemComponent self, LSUnit attacker, LSAttackComponent attack,
@@ -186,11 +194,11 @@ namespace ET
                     continue;
                 }
 
-                // 无需移动：停止移动并直接攻击
+                // 无需移动：停止移动并转向目标后直接攻击
                 LSMoveComponent attackerMove = unit.GetComponent<LSMoveComponent>();
                 if (attackerMove != null)
                 {
-                    StopMove(attackerMove);
+                    StopMove(attackerMove, unitTransform, targetTransform);
                 }
 
             }

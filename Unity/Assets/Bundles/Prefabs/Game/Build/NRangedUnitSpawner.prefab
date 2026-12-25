@@ -362,11 +362,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: CountDownCanvas
       objectReference: {fileID: 0}
-    - target: {fileID: 8761716481198355255, guid: e4c34ecdc9cd88942927c33caa195b97,
-        type: 3}
-      propertyPath: m_FillAmount
-      value: 0
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

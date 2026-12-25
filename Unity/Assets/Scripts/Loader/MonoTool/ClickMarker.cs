@@ -17,7 +17,8 @@ public class ClickMarker : MonoBehaviour
 
     void Awake()
     {
-        
+      
+      
        remainingDiplayTime = 0.0f;
     }
 
@@ -29,6 +30,21 @@ public class ClickMarker : MonoBehaviour
 
     }
 
+    public void ShowMoveArrow( RaycastHit hit)
+    {
+       
+       if (hit.transform.gameObject.layer ==  LayerMask.NameToLayer("Ground"))
+        {
+            Vector3 pos = hit.point;
+            pos.y = transform.position.y;
+            transform.position = pos;
+
+            remainingDiplayTime = displayTime;
+            arrow.enabled = true;
+            
+        }
+    }
+
     void Update()
     {
         // Countdown visibility time
@@ -38,19 +54,21 @@ public class ClickMarker : MonoBehaviour
             arrow.enabled = false;
         }
 
-        if (Mouse.current.rightButton.wasPressedThisFrame)
-        {
-            Ray ray = overlayCam.ScreenPointToRay(Mouse.current.position.ReadValue());
-            RaycastHit hit;
-            if (Physics.Raycast(ray, out hit,  Mathf.Infinity, groundMask))
-            {
-                Vector3 pos = hit.point;
-                pos.y = transform.position.y;
-                transform.position = pos;
-
-                remainingDiplayTime = displayTime;
-                arrow.enabled = true;
-            }
-        }
+        // if (Mouse.current.rightButton.wasPressedThisFrame)
+        // {
+        //     Ray ray = overlayCam.ScreenPointToRay(Mouse.current.position.ReadValue());
+        //     RaycastHit hit;
+        //     if (Physics.Raycast(ray, out hit,  Mathf.Infinity, groundMask))
+        //     {
+        //     
+        //
+        //         Vector3 pos = hit.point;
+        //         pos.y = transform.position.y;
+        //         transform.position = pos;
+        //
+        //         remainingDiplayTime = displayTime;
+        //         arrow.enabled = true;
+        //     }
+        // }
     }
 }

@@ -53,15 +53,15 @@ namespace ET
                 {
                     continue;
                 }
+
                 //玩家存活，没有完成游戏。
                 if (player.IsAlive && !player.IsFinishGame)
                 {
-                   
-                   //游戏失败了
+                    //游戏失败了
                     if (player.IsGameLose())
                     {
                         player.SetGameLose();
-                    
+
                         self.LSWorld().GetComponent<LSUnitDestroyComponent>().AddRemovePlayerAllUnit(player);
                         EventSystem.Instance.Publish(room, new LSPlayerResult()
                         {
@@ -78,11 +78,9 @@ namespace ET
                 {
                     count++;
                 }
-                    
-           
             }
 
-            if (count == self.PlayerIds.Count - 1 && winPlayer != null)
+            if (self.PlayerIds.Count != 1 && count == self.PlayerIds.Count - 1 && winPlayer != null)
             {
                 winPlayer.SetGameWin();
                 EventSystem.Instance.Publish(room, new LSPlayerResult()
@@ -91,7 +89,6 @@ namespace ET
                     PlayerId = winPlayer.Id,
                 });
             }
-            
         }
     }
 }

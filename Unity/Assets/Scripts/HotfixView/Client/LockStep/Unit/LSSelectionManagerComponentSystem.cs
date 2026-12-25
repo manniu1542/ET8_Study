@@ -7,17 +7,21 @@ namespace ET.Client
 {
     /// <summary>
     /// RTS 选择管理器系统（纯客户端）：
-    /// 1. 左键点击己方士兵或建筑；Shift/框选只多选己方士兵；
-    /// 2. 点击空地、Shift+点击已选单位或 Esc 取消本次多选；
-    /// 3. 单选己方单位作为指挥对象，单选其他方单位作为攻击目标；
-    /// 4. 右键提交移动/攻击指令，X 键提交停止指令，输入统一走 LSOperaViewComponent；
-    /// 5. 移动/攻击/停止只使用当前选中的士兵 Id，建筑不会被卷入指挥。
+    /// 1. 左键按下开始绘制选择框；抬起时未拖动则单击选中单个建筑或士兵，拖动过则只框选框内己方士兵；
+    /// 2. 框选只多选己方士兵，建筑只能单选；
+    /// 3. 点击空地或 Esc 取消本次选择；
+    /// 4. 单选其他方单位作为攻击目标；
+    /// 5. 右键提交移动/攻击指令，X 键提交停止指令，输入统一走 LSOperaViewComponent；
+    /// 6. 移动/攻击/停止只使用当前选中的士兵 Id，建筑不会被卷入指挥。
     /// </summary>
     [EntitySystemOf(typeof(LSSelectionManagerViewComponent))]
     [FriendOf(typeof(LSSelectionManagerViewComponent))]
     [FriendOfAttribute(typeof(ET.Client.BSceneRegistryViewComponent))]
     public static partial class LSSelectionManagerViewComponentSystem
     {
+        /// <summary>左键按下到抬起的最小拖动像素距离，超过该值按框选处理，否则按单击点选处理。</summary>
+        private const float DragThresholdPixels = 5f;
+
         /// <summary>创建点击标记与框选 UI；未注入 LayerMask 时给出可用默认值。</summary>
         [EntitySystem]
         private static void Awake(this LSSelectionManagerViewComponent self)
@@ -57,11 +61,12 @@ namespace ET.Client
         {
             if (Keyboard.current != null)
             {
+                //停止射击esc
                 if (Keyboard.current.escapeKey.wasPressedThisFrame)
                 {
                     self.DeselectAll();
                 }
-
+               //停止移动x
                 if (Keyboard.current.xKey.wasPressedThisFrame)
                 {
                     self.SubmitStopCommand();
@@ -78,20 +83,21 @@ namespace ET.Client
                 self.BoxStartPos = Mouse.current.position.ReadValue();
                 if (self.SelectionBox != null)
                 {
+                    // 重置上一帧的选框尺寸，避免影响本次拖动判定。
+                    self.SelectionBox.sizeDelta = Vector2.zero;
+                    self.SelectionBox.anchoredPosition = self.BoxStartPos;
                     self.SelectionBox.gameObject.SetActive(true);
                 }
-
-                self.TrySelectAtPointer();
-            }
-
-            if (Mouse.current.leftButton.wasReleasedThisFrame)
-            {
-                self.ReleaseSelectionBox();
             }
 
             if (Mouse.current.leftButton.isPressed)
             {
                 self.UpdateSelectionBox();
+            }
+
+            if (Mouse.current.leftButton.wasReleasedThisFrame)
+            {
+                self.FinishLeftSelection();
             }
 
             if (Mouse.current.rightButton.wasPressedThisFrame)
@@ -101,8 +107,8 @@ namespace ET.Client
         }
 
         /// <summary>
-        /// 左键按下时的点选逻辑：
-        /// 己方单位 -> 单选或 Shift 多选；其他方单位 -> 作为攻击目标；空地 -> 取消本次选择。
+        /// 左键单击（未拖动）时的点选逻辑：
+        /// 己方建筑或士兵 -> 单选；其他方单位 -> 作为攻击目标；空地 -> 取消本次选择。
         /// </summary>
         private static void TrySelectAtPointer(this LSSelectionManagerViewComponent self)
         {
@@ -115,12 +121,8 @@ namespace ET.Client
             Ray ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
             if (!Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity, self.SelectionMask))
             {
-                // 点击空地：取消本次多选（按住 Shift 时保留）。
-                if (!IsShiftPressed())
-                {
-                    self.DeselectAll();
-                }
-
+                // 点击空地：取消本次选择。
+                self.DeselectAll();
                 return;
             }
 
@@ -128,11 +130,7 @@ namespace ET.Client
             LSSelectableViewComponent selectableView = self.GetSelectableAtCollider(hit.collider, out LSUnitView view);
             if (selectableView == null || view == null)
             {
-                if (!IsShiftPressed())
-                {
-                    self.DeselectAll();
-                }
-
+                self.DeselectAll();
                 return;
             }
 
@@ -146,11 +144,8 @@ namespace ET.Client
 
             if (self.IsLocalUnit(unit))
             {
-                bool shiftPressed = IsShiftPressed();
-
                 // 唯一选中的己方生产建筑再次左键点击：提交一次生产命令并保持选中。
-                if (!shiftPressed
-                    && self.TryGetSelectedProducibleBuilding(selectableView, unit, out LSSpawnerUnitComponent production, out BuildConfig buildConfig))
+                if (self.TryGetSelectedProducibleBuilding(selectableView, unit, out LSSpawnerUnitComponent production, out BuildConfig buildConfig))
                 {
                     LSOperaViewComponent produceOpera = self.Room().GetComponent<LSOperaViewComponent>();
                     LSTransformComponent transform = unit.GetComponent<LSTransformComponent>();
@@ -161,56 +156,37 @@ namespace ET.Client
                     }
                 }
 
-                if (shiftPressed)
-                {
-                    // Shift + 点击已选中的士兵：从多选集合中移除。
-                    if (self.SelectedUnitIds.Contains(unitId))
-                    {
-                        self.SelectedUnitIds.Remove(unitId);
-                        selectableView.Deselect();
-                        return;
-                    }
-
-                    // Shift 多选只允许士兵，建筑只能单选。
-                    if (unit.Type != LSUnitType.Soloder
-                        || (self.SelectedUnitIds.Count > 0 && self.CurrentSelectType != LSUnitType.Soloder))
-                    {
-                        return;
-                    }
-                }
-                else
-                {
-                    // 不带 Shift 点击己方单位：士兵或建筑都可以单选，替换上一次选择。
-                    self.DeselectAll();
-                }
-
+                // 点击己方单位：士兵或建筑都可以单选，替换上一次选择。
+                self.DeselectAll();
                 self.SelectedUnitIds.Add(unitId);
                 selectableView.Select();
-                self.CurrentSelectType = shiftPressed ? LSUnitType.Soloder : selectableView.Type;
+                self.CurrentSelectType = selectableView.Type;
                 return;
             }
 
             // 点击其他方单位：只作为目标选中，不加入己方指挥队列，也不清掉已选中的己方单位。
-            if (IsShiftPressed())
-            {
-                return;
-            }
-
             self.SetTarget(unitId, selectableView);
         }
 
         /// <summary>
-        /// 左键抬起时结束框选：只有真正拖动过才处理，并且只框选当前客户端的 LSUnitView。
+        /// 左键抬起时统一处理：
+        /// 1. 未拖动（小于阈值）：单击点选单个建筑或单个士兵单位；
+        /// 2. 拖动过：结束框选，只选中选择框内的己方士兵。
         /// </summary>
-        private static void ReleaseSelectionBox(this LSSelectionManagerViewComponent self)
+        private static void FinishLeftSelection(this LSSelectionManagerViewComponent self)
         {
+            Vector2 mousePos = Mouse.current.position.ReadValue();
             if (self.SelectionBox != null)
             {
+                // 抬起帧 isPressed 已为 false，补一次更新以得到最终拖动范围。
+                self.UpdateSelectionBox();
                 self.SelectionBox.gameObject.SetActive(false);
-                if (self.SelectionBox.sizeDelta.magnitude == 0)
-                {
-                    return;
-                }
+            }
+           //判定是一次点击行为
+            if ((mousePos - self.BoxStartPos).magnitude < DragThresholdPixels)
+            {
+                self.TrySelectAtPointer();
+                return;
             }
 
             Camera cam = Camera.main;
@@ -233,13 +209,8 @@ namespace ET.Client
                 max = self.SelectionBox.anchoredPosition + (self.SelectionBox.sizeDelta / 2f);
             }
 
-            // 不带 Shift 的框选替换旧选择；带 Shift 时只在已有选择全是士兵的情况下追加。
-            // 建筑是单选对象，不能被框选，也不能和框选出的士兵混在同一个多选集合里。
-            if (!IsShiftPressed()
-                || (self.SelectedUnitIds.Count > 0 && self.CurrentSelectType != LSUnitType.Soloder))
-            {
-                self.DeselectAll();
-            }
+            // 框选替换旧选择：建筑是单选对象，不能被框选，也不能和框选出的士兵混在同一个多选集合里。
+            self.DeselectAll();
 
             foreach (long id in viewComponent.Children.Keys)
             {
@@ -293,7 +264,8 @@ namespace ET.Client
         }
 
         /// <summary>
-        /// 右键下令：命中敌方单位时提交 Attack，否则提交 Move。
+        /// 右键下令：1.命中敌方单位时提交 Attack，否则提交 Move。
+        ///          2.取消创建
         /// 指令只包含当前选中的己方士兵 Id，由 LSOperaViewComponent 写入帧同步输入通道。
         /// </summary>
         private static void IssueCommandAtPointer(this LSSelectionManagerViewComponent self)
@@ -354,9 +326,12 @@ namespace ET.Client
             }
 
             self.ClearTarget();
+            self.scrClickMarker.ShowMoveArrow(hit);
 
             // Move 指令使用世界坐标，不传格子坐标。
             opera.SubmitMoveCMD(unitIds, hit.point.ToLVector3());
+            
+            
         }
 
         /// <summary>提交停止指令：只停止当前选中的己方士兵，并清除旧攻击目标。</summary>
@@ -482,12 +457,6 @@ namespace ET.Client
 
             long? localPlayerId = self.GetLocalPlayerId();
             return localPlayerId.HasValue && unit.TeamId == localPlayerId.Value;
-        }
-
-        /// <summary>读取 Shift 键状态。</summary>
-        private static bool IsShiftPressed()
-        {
-            return Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
         }
 
         /// <summary>

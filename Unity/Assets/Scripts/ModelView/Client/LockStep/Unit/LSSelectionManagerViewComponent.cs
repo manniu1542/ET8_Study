@@ -16,7 +16,7 @@ namespace ET
         /// <summary>当前选中的己方单位 Id 集合（可多选）。</summary>
         public readonly HashSet<long> SelectedUnitIds = new();
 
-        /// <summary>Shift 多选时使用的单位类型，避免建筑与士兵混选。</summary>
+        /// <summary>当前选择单位类型，避免建筑与士兵混选。</summary>
         public LSUnitType CurrentSelectType { get; set; }
 
         /// <summary>当前被当作目标选中的其他方单位 Id；0 表示没有目标。</summary>

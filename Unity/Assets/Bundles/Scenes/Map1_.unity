@@ -2050,6 +2050,11 @@ PrefabInstance:
       propertyPath: mapPlane
       value: 
       objectReference: {fileID: 291416216}
+    - target: {fileID: 8259720040310005411, guid: d3f09223325c0014c8e188188cb8a9ea,
+        type: 3}
+      propertyPath: mapCameraEdgeBorder
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 8259720040310005421, guid: d3f09223325c0014c8e188188cb8a9ea,
         type: 3}
       propertyPath: m_Name

@@ -22,6 +22,7 @@ public class CameraController : MonoBehaviour
     [SerializeField] private float mapCameraEdgeBorder = 20.0f;
 
     // Target to follow
+
     private Transform followTransform;
 
     private Rect leftRect;

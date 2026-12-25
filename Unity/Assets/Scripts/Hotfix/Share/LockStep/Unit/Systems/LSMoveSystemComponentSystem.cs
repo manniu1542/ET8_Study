@@ -81,6 +81,11 @@ namespace ET
                     continue;
                 }
 
+                if (!move.IsMoving)
+                {
+                    FaceTo(transform, goal);
+                }
+
                 LVector3 delta = goal - transform.Position;
                 delta.y = LFloat.zero;
                 LFloat distance = delta.magnitude;
@@ -103,6 +108,10 @@ namespace ET
                             move.HasTarget = false;
                             move.IsMoving = false;
                         }
+                        else
+                        {
+                            FaceTo(transform, move.Path[move.PathIndex]);
+                        }
                     }
                     else
                     {
@@ -115,8 +124,16 @@ namespace ET
                     transform.Position += delta.normalized * step;
                     move.IsMoving = true;
                 }
+            }
+        }
 
-             
+        private static void FaceTo(LSTransformComponent transform, LVector3 target)
+        {
+            LVector3 dir = target - transform.Position;
+            dir.y = LFloat.zero;
+            if (dir != LVector3.zero)
+            {
+                transform.Rotation = LQuaternion.LookRotation(dir.normalized);
             }
         }
 

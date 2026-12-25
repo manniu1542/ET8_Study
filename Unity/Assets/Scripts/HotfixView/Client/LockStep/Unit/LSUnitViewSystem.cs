@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace ET.Client
 {
+    
+    
     [EntitySystemOf(typeof(LSUnitView))]
     [FriendOf(typeof(LSUnitView))]
     [FriendOfAttribute(typeof(ET.Client.BSceneRegistryViewComponent))]
@@ -15,7 +17,10 @@ namespace ET.Client
         
             GameObject go = self.Room().GetComponent<GamePoolViewComponent>()
                     .CreateNewObject(unit.Config.Res, bscene.rc.Get<GameObject>("Map").transform);
+          
+            
             self.scrRC = go.GetComponent<ReferenceCollector>();
+ 
             self.GameObject = go;
             self.Transform = go.transform;
 
@@ -26,6 +31,19 @@ namespace ET.Client
             self.Unit = unit;
             self.Config = unit.Config;
             self.playerId = unit.TeamId;
+            
+            // 建筑/士兵按阵营着色：本机玩家白色，其他玩家红色。
+            if (unit.Type == LSUnitType.Build || unit.Type == LSUnitType.Soloder)
+            {
+                GameObject rendererGo = self.scrRC.Get<GameObject>("Renderer");
+                MeshRenderer meshRenderer = rendererGo != null ? rendererGo.GetComponent<MeshRenderer>() : null;
+                if (meshRenderer != null)
+                {
+                    long localPlayerId =  self.Room().Root().GetComponent<PlayerComponent>().MyId;
+                    meshRenderer.material.color =  unit.TeamId == localPlayerId ? Color.white : Color.red;
+                }
+            }
+
         }
 
         [EntitySystem]

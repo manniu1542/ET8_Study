@@ -16,7 +16,7 @@ namespace ET
 
             public override void InitSoldier(LSMoveComponent cpt, LSUnitCreateInfo info, SoldierConfig config)
             {
-                cpt.MoveSpeed = new LFloat(config.MoveSpeed);
+                cpt.MoveSpeed = new LFloat(string.Empty, config.MoveSpeed);
                 cpt.TargetPosition = LVector3.zero;
                 cpt.HasTarget = false;
                 cpt.IsMoving = false;

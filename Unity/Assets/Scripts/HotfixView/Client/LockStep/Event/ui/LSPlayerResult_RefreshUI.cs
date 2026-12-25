@@ -5,7 +5,7 @@ namespace ET.Client
 {
     [FriendOf(typeof(UILSRoomComponent))]
     [Event(SceneType.Room)]
-    public class LSPlayerLose_RefreshUI : AEvent<Room, LSPlayerResult>
+    public class LSPlayerResult_RefreshUI : AEvent<Room, LSPlayerResult>
     {
         protected override async ETTask Run(Room room, LSPlayerResult args)
         {

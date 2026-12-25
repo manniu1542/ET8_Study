@@ -65,7 +65,7 @@ namespace ET
 		public string Name { get; set; }
 		/// <summary>资源名</summary>
 		public string Res { get; set; }
-		/// <summary>移动速度1帧移动多少</summary>
+		/// <summary>移动速度（单位是1000=1米）</summary>
 		public int MoveSpeed { get; set; }
 		/// <summary>血量</summary>
 		public int HP { get; set; }

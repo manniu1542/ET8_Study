@@ -35,6 +35,22 @@ namespace ET
                 return;
             }
 
+            var allSolodertUnit = self.scrLSUnitCpt.GetAllTypeUnitFromType(LSUnitType.Soloder);
+            allSolodertUnit.ForEach(x =>
+            {
+                LSUnit lsUnit = self.scrLSUnitCpt.GetUnitNotDeath(x);
+                if (lsUnit == null) return;
+                LSCollisionComponent unitLsCollision = lsUnit.GetComponent<LSCollisionComponent>();
+                if (unitLsCollision == null)
+                {
+                    return;
+                }
+                if (unitLsCollision.IsEnabled)
+                {
+                    unitLsCollision.SetTransform();
+                }
+            });
+    
             var allBulletUnit = self.scrLSUnitCpt.GetAllTypeUnitFromType(LSUnitType.Bullet);
             allBulletUnit.ForEach(x =>
             {
@@ -62,7 +78,7 @@ namespace ET
             LSUnit lsUnit = self.scrLSUnitCpt.GetUnitNotDeath(unitID);
             if (lsUnit == null) return;
             LSCollisionComponent unitCollision = lsUnit.GetComponent<LSCollisionComponent>();
-            if (unitCollision == null|| unitCollision == testCollision || !unitCollision.IsEnabled )
+            if (unitCollision == null || unitCollision == testCollision || !unitCollision.IsEnabled)
             {
                 return;
             }

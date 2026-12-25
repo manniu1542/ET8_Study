@@ -22,6 +22,10 @@ namespace ET
         {
             return entity.LSWorld().Random;
         }
+        public static void SetRandom(this LSEntity entity,Random random)
+        {
+             entity.LSWorld().Random = random;
+        }
         public static void InitRandomSeed(this LSWorld world,uint randomSeed = 100)
         {
             world.Random = new Random(randomSeed);
